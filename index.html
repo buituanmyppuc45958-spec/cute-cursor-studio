@@ -251,7 +251,163 @@
     background: linear-gradient(135deg, #ff6b9d, #7c83ff); color: #fff;
     font-size: 15px; font-weight: 800; cursor: pointer;
   }
+
+  /* ===== 手机端极致适配与指尖交互样式 ===== */
+  .poster-btn {
+    width: 100%; margin-top: 9px; padding: 11px 14px; border-radius: 14px;
+    border: 1.5px solid #cbd5ff; background: #f4f6ff; color: #4658d8;
+    font-size: 13.5px; font-weight: 800; cursor: pointer; transition: all 0.15s;
+  }
+  .poster-btn:hover { background: #e8ecff; border-color: var(--accent2); }
+
+  .sandbox-stage {
+    touch-action: none;
+    overflow: hidden;
+  }
+  #touchCursorCanvas {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 5;
+  }
+  .mobile-sticky-bar {
+    display: none;
+  }
+  .mobile-quick-tabs {
+    display: none;
+  }
+
+  @media (max-width: 920px) {
+    body {
+      padding: 12px 12px 92px;
+      background-size: 22px 22px;
+    }
+    header {
+      padding: 13px 16px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .brand-icon { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; }
+    h1 { font-size: 18px; }
+    .subtitle { font-size: 12px; line-height: 1.45; }
+    .badges { gap: 6px; }
+    .badge { font-size: 11px; padding: 4px 9px; }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* 手机端把右侧「实时试玩+15态预览」放到最顶部，打开第一眼就能用手指滑着玩！ */
+    .panel-preview { order: -1; }
+    .panel {
+      padding: 14px;
+      border-radius: 20px;
+      width: 100%;
+    }
+    .sandbox {
+      padding: 13px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .sandbox-head strong { font-size: 14px; }
+    .sandbox-stage {
+      height: 176px;
+      gap: 10px;
+      padding: 8px;
+    }
+    .sandbox-demo-row { gap: 6px; }
+    .demo-pill {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    .sandbox-input {
+      width: 88%;
+      max-width: 240px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    /* 手机端 15 态预览默认做横向顺滑滚动条（或点击展开全15态），彻底告别手机疯滑屏幕！ */
+    .preview-grid {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .preview-grid.expanded {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      overflow-x: visible;
+    }
+    .preview-grid:not(.expanded) .cur-card {
+      flex: 0 0 92px;
+      scroll-snap-align: start;
+    }
+    .cur-canvas-wrap { width: 64px; height: 64px; }
+    .cur-canvas-wrap canvas { width: 56px; height: 56px; }
+    .cur-name { font-size: 11.5px; }
+
+    .mobile-quick-tabs {
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #f7bdd1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .dropzone { padding: 14px 10px; }
+    .drop-preview { width: 72px; height: 72px; }
+    .chip { padding: 8px 11px; font-size: 12px; min-height: 36px; }
+    .toggle-row { padding: 10px 12px; font-size: 13px; }
+    .toggle-row input { width: 20px; height: 20px; }
+    .desktop-export-group { display: none; }
+
+    /* 手机底部常驻吸底操作栏：大拇指随时一键存海报/导出全套 */
+    .mobile-sticky-bar {
+      display: flex;
+      gap: 8px;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 252, 250, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--border);
+      box-shadow: 0 -8px 24px rgba(58, 48, 66, 0.10);
+      z-index: 900;
+    }
+    .m-btn-poster {
+      flex: 0 0 auto;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1.5px solid #c7d1ff;
+      background: #f2f5ff;
+      color: #4254d6;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .m-btn-export {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ff6b9d 0%, #7c83ff 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(240, 101, 149, 0.30);
+      cursor: pointer;
+    }
+  }
 </style>
+
 
 </head>
 <body>
@@ -274,7 +430,7 @@
 
   <div class="grid">
     <!-- 左侧控制区 -->
-    <div class="panel">
+    <div class="panel panel-controls">
       <div class="section-title"><span class="step-num">1</span> 上传你的专属图片</div>
       <div class="dropzone" id="dropzone">
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif">
@@ -348,21 +504,25 @@
         <input type="text" id="schemeName" value="我的专属萌宠指针" maxlength="24">
       </div>
 
-      <button class="primary-btn" id="btnExport">
-        <span id="btnExportText">🔒 解锁并导出全套 15 态动态安装包 (.zip)</span>
-      </button>
-      <button class="trial-btn" id="btnTrial">✨ 免费试玩导出：仅导出 1 个「正常箭头」体验清晰度</button>
+      <div class="desktop-export-group">
+        <button class="primary-btn" id="btnExport">
+          <span id="btnExportText">🔒 解锁并导出全套 15 态动态安装包 (.zip)</span>
+        </button>
+        <button class="trial-btn" id="btnTrial">✨ 免费试玩导出：仅导出 1 个「正常箭头」体验清晰度</button>
+        <button class="poster-btn" id="btnPoster">📸 一键保存 15 态萌图展示海报（存相册晒图/做封面）</button>
+      </div>
       <div class="status-bar" id="statusBar"></div>
     </div>
 
     <!-- 右侧预览与真鼠标沙盒 -->
-    <div class="panel">
+    <div class="panel panel-preview">
       <div class="sandbox">
         <div class="sandbox-head">
-          <strong>🖱️ 实时真鼠标体验区（把鼠标移进下面黑框试试手感！）</strong>
+          <strong>🖱️ 实时体验区（电脑移鼠标 / 手机用手指在框里滑着玩！）</strong>
           <span class="sandbox-tip" id="sandboxTip">当前体验：正常选择</span>
         </div>
         <div class="sandbox-stage" id="sandboxStage">
+          <canvas id="touchCursorCanvas"></canvas>
           <div class="sandbox-demo-row">
             <div class="demo-pill" data-state="Arrow">悬停：正常选择</div>
             <div class="demo-pill" data-state="Hand">悬停：点击链接(冒爱心)</div>
@@ -373,8 +533,9 @@
         </div>
       </div>
 
-      <div class="section-title" style="justify-content:space-between;">
-        <span><span class="step-num">★</span> 全套 15 种 Windows 光标实时动态预览（点任意卡片可在上方试手感）</span>
+      <div class="section-title" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span><span class="step-num">★</span> 全套 15 种动态预览（点卡片切换上方体验）</span>
+        <button class="mobile-quick-tabs" id="btnToggleGrid">展开全部 15 态 ▾</button>
       </div>
       <div class="preview-grid" id="previewGrid"></div>
 
@@ -388,6 +549,13 @@
   </div>
 </div>
 
+
+
+<!-- 手机端吸底快捷操作栏 -->
+<div class="mobile-sticky-bar">
+  <button class="m-btn-poster" id="btnMobilePoster">📸 存15态海报</button>
+  <button class="m-btn-export" id="btnMobileExport"><span id="btnMobileExportText">🔒 解锁并导出全套 15 态</span></button>
+</div>
 
 <!-- 兑换码解锁弹窗 -->
 <div class="modal-mask" id="unlockModal">
@@ -481,6 +649,8 @@ function refreshUnlockUI() {
   document.getElementById('btnExportText').textContent = ok
     ? '🎁 一键导出全套 15 态动态指针安装包 (.zip)'
     : '🔒 解锁并导出全套 15 态动态安装包 (.zip)';
+  const mb = document.getElementById('btnMobileExportText');
+  if (mb) mb.textContent = ok ? '🎁 导出全套 15 态 (.zip)' : '🔒 解锁并导出全套 15 态';
 }
 function verifyAndUnlock(rawInput) {
   const norm = (rawInput || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -1500,7 +1670,9 @@ async function exportCursorPackZip() {
     a.download = `${rawName}_${S}px_${isStatic ? '静态' : '动态'}指针包.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setStatus(`🎉 已导出「${a.download}」（${(zipBytes.length / 1024).toFixed(1)} KB），解压后双击 bat 1 秒生效！`);
+    setStatus(IS_MOBILE
+      ? `🎉 已保存到手机（${(zipBytes.length / 1024).toFixed(1)} KB）！发给微信「文件传输助手」到 Win 电脑解压双击 01 即可 1 秒换装！`
+      : `🎉 已导出「${a.download}」（${(zipBytes.length / 1024).toFixed(1)} KB），解压后双击 bat 1 秒生效！`);
   } catch (err) {
     console.error(err);
     setStatus('导出失败：' + err.message);
@@ -1509,7 +1681,219 @@ async function exportCursorPackZip() {
   }
 }
 
+
+// ===================== 9. 手机端指尖跟手交互 + 戳屏爱心粒子 + 一键生成 15 态晒图海报 =====================
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 920;
+const touchFx = { active: false, x: 140, y: 88, particles: [] };
+
+function spawnBurst(x, y, count = 6) {
+  const cols = [state.theme.accent, state.theme.glow, '#ffe066', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const spd = 1.6 + Math.random() * 2.4;
+    touchFx.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.2,
+      life: 1.0,
+      size: 6 + Math.random() * 5,
+      kind: i % 2 === 0 ? 'heart' : 'star',
+      color: cols[i % cols.length],
+    });
+  }
+}
+
+function initTouchStage() {
+  const stage = document.getElementById('sandboxStage');
+  const cv = document.getElementById('touchCursorCanvas');
+  if (!stage || !cv) return;
+
+  function resizeCv() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    cv._dpr = dpr;
+    if (!touchFx.active) {
+      touchFx.x = r.width * 0.5;
+      touchFx.y = r.height * 0.52;
+    }
+  }
+  resizeCv();
+  window.addEventListener('resize', resizeCv);
+
+  function localPos(ev) {
+    const r = stage.getBoundingClientRect();
+    const pt = ev.touches ? ev.touches[0] : ev;
+    return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+  }
+
+  // 支持手指拖动/点击 & 电脑端点击冒爱心！
+  stage.addEventListener('pointerdown', ev => {
+    const p = localPos(ev);
+    touchFx.active = true;
+    touchFx.x = p.x; touchFx.y = p.y;
+    spawnBurst(p.x, p.y, 7);
+    // 如果点到了里面的演示胶囊，同时切换对应光标状态
+    const hit = ev.target.closest('[data-state]');
+    if (hit) {
+      const k = hit.dataset.state;
+      const def = CURSOR_DEFS.find(d => d.key === k);
+      if (def) {
+        state.selectedKey = k;
+        document.getElementById('sandboxTip').textContent = `当前体验：${def.cn}（${def.en}）`;
+        document.querySelectorAll('.cur-card').forEach(c => c.classList.toggle('selected', c.dataset.key === k));
+        updateSandboxCursor();
+      }
+    }
+  });
+  stage.addEventListener('pointermove', ev => {
+    if (ev.pointerType === 'touch' || ev.buttons > 0) {
+      const p = localPos(ev);
+      touchFx.active = true;
+      touchFx.x = p.x; touchFx.y = p.y;
+      if (Math.random() < 0.25) spawnBurst(p.x, p.y, 1);
+    }
+  });
+
+  function drawTouchLoop() {
+    const ctx = cv.getContext('2d');
+    const dpr = cv._dpr || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+
+    // 1. 粒子动画（粉红小爱心 & 星光）
+    for (let i = touchFx.particles.length - 1; i >= 0; i--) {
+      const pt = touchFx.particles[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.06; pt.life -= 0.032;
+      if (pt.life <= 0) { touchFx.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life);
+      if (pt.kind === 'heart') drawHeart(ctx, pt.x, pt.y, pt.size, pt.color);
+      else drawSparkle(ctx, pt.x, pt.y, pt.size, pt.color);
+      ctx.restore();
+    }
+
+    // 2. 在触屏设备（或用户按住拖动时）于指尖同步渲染超大高清动态指针，手机玩起来超级丝滑直观！
+    if (window.innerWidth <= 920 || touchFx.active) {
+      const src = previewCanvases[state.selectedKey] || previewCanvases['Arrow'];
+      if (src) {
+        const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
+        const drawSz = 68;
+        const hx = def.hot[0] * drawSz, hy = def.hot[1] * drawSz;
+        ctx.save();
+        ctx.shadowColor = 'rgba(20, 12, 36, 0.35)';
+        ctx.shadowBlur = 10;
+        ctx.drawImage(src, touchFx.x - hx, touchFx.y - hy, drawSz, drawSz);
+        ctx.restore();
+      }
+    }
+    requestAnimationFrame(drawTouchLoop);
+  }
+  requestAnimationFrame(drawTouchLoop);
+}
+
+/**
+ * 一键生成 1080x1440 (3:4 小红书爆款比例) 全套 15 态可爱展示海报 PNG！
+ * 买家手机点一下存相册就能晒图，零水印、超高颜值！
+ */
+function exportShowcasePoster() {
+  if (!state.processedSprite) return;
+  const W = 1080, H = 1440;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // 奶油手账格子底
+  ctx.fillStyle = '#fdf7f2';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(232, 212, 198, 0.45)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const rawName = (document.getElementById('schemeName').value || '我的专属萌宠指针').trim();
+  // 顶部标题条
+  ctx.fillStyle = state.theme.arrow;
+  ctx.beginPath(); ctx.roundRect(64, 54, 244, 48, 24); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 24px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('15 态高清动态指针', 186, 79);
+
+  ctx.fillStyle = '#3a3042';
+  ctx.font = '900 54px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(rawName, 64, 158);
+  ctx.fillStyle = '#8a7f96';
+  ctx.font = '600 26px "Microsoft YaHei", sans-serif';
+  ctx.fillText(`Windows 10/11 适用 · ${state.size}px 超清 · 双击一键安装/还原`, 64, 210);
+
+  // 3 列 × 5 行（或 5 列 × 3 行？3:4 竖版用 3列×5行 每格超清晰大气！）
+  const cols = 3, rows = 5;
+  const gx0 = 56, gy0 = 258, gapX = 24, gapY = 20;
+  const cardW = (W - gx0 * 2 - gapX * (cols - 1)) / cols;
+  const cardH = 202;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = 160; tmp.height = 160;
+
+  CURSOR_DEFS.forEach((def, idx) => {
+    const r = Math.floor(idx / cols), col = idx % cols;
+    const x = gx0 + col * (cardW + gapX);
+    const y = gy0 + r * (cardH + gapY);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#eedfd3';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 22); ctx.fill(); ctx.stroke();
+
+    renderCursorFrame(tmp, def, 2, FRAME_COUNT);
+    ctx.drawImage(tmp, x + (cardW - 134) / 2, y + 12, 134, 134);
+
+    ctx.fillStyle = '#3a3042';
+    ctx.font = '800 24px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(def.cn, x + cardW / 2, y + 174);
+  });
+
+  // 底部精致装饰条
+  ctx.fillStyle = state.theme.soft;
+  ctx.beginPath(); ctx.roundRect(56, 1368, W - 112, 46, 23); ctx.fill();
+  ctx.fillStyle = state.theme.accent;
+  ctx.font = '800 22px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✨ 萌趣动态鼠标指针工坊 · 传图 10 秒自制专属电脑指针 ✨', W / 2, 1392);
+
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = `${rawName}_15态展示海报.png`;
+  a.click();
+  setStatus(`📸 已生成高清 15 态展示海报「${a.download}」，可直接存相册晒图！`);
+}
+
+function initMobileHooks() {
+  const triggerExport = () => document.getElementById('btnExport').click();
+  const bp = document.getElementById('btnPoster');
+  const bmp = document.getElementById('btnMobilePoster');
+  const bme = document.getElementById('btnMobileExport');
+  if (bp) bp.onclick = exportShowcasePoster;
+  if (bmp) bmp.onclick = exportShowcasePoster;
+  if (bme) bme.onclick = triggerExport;
+
+  const bt = document.getElementById('btnToggleGrid');
+  if (bt) {
+    bt.onclick = () => {
+      const g = document.getElementById('previewGrid');
+      const exp = g.classList.toggle('expanded');
+      bt.textContent = exp ? '收起横向滚动 ▴' : '展开全部 15 态 ▾';
+    };
+  }
+  initTouchStage();
+}
+
 initUI();
+initMobileHooks();
 loadSample('girl');
 startAnimLoop();
 </script>
