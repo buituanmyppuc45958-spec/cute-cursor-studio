@@ -2408,7 +2408,7 @@ async function exportCursorPackZip() {
       'xcopy /Y /Q "%~dp0cursors\\*.*" "%DEST%\\" >nul',
       regLines,
       'reg add "HKCU\\Control Panel\\Cursors" /ve /t REG_SZ /d "' + safeAsciiScheme + '" /f >nul',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -TypeDefinition \'using System; using System.Runtime.InteropServices; public class CurRef { [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(int uAction, int uParam, IntPtr lpvParam, int fuWinIni); }\'; [CurRef]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 3) | Out-Null"',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -TypeDefinition \'using System; using System.Runtime.InteropServices; public class CurRef { [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(int uAction, int uParam, IntPtr lpvParam, int fuWinIni); }\'; [CurRef]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 2) | Out-Null"',
       'echo.',
       'echo [OK] Done! Your custom animated cursor is now active!',
       'echo      Tip: Adjust pointer size anytime in Windows Settings - Accessibility - Mouse pointer.',
@@ -2424,7 +2424,7 @@ async function exportCursorPackZip() {
       'echo Restoring Windows default cursor...',
       resetLines,
       'reg add "HKCU\\Control Panel\\Cursors" /ve /t REG_SZ /d "" /f >nul',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -TypeDefinition \'using System; using System.Runtime.InteropServices; public class CurRef { [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(int uAction, int uParam, IntPtr lpvParam, int fuWinIni); }\'; [CurRef]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 3) | Out-Null"',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -TypeDefinition \'using System; using System.Runtime.InteropServices; public class CurRef { [DllImport(\\\"user32.dll\\\", SetLastError=true)] public static extern bool SystemParametersInfo(int uAction, int uParam, IntPtr lpvParam, int fuWinIni); }\'; [CurRef]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 2) | Out-Null"',
       'echo [OK] Restored to Windows default cursor!',
       'pause',
     ].join('\r\n');
