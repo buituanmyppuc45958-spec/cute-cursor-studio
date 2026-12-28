@@ -175,7 +175,7 @@
     #effects { z-index: 7; }
     #pointerUi { z-index: 9; }
     .hotspot, .mouse-indicator { position: absolute; left: 0; top: 0; }
-    .hotspot { width: 14px; height: 14px; margin: -7px; color: #965a16; filter: drop-shadow(0 0 3px #fff5d5); }
+    .hotspot { width: 12px; height: 12px; margin: -6px; color: #f28c28; filter: drop-shadow(0 1px 2px rgba(44,29,20,0.28)); }
     .hotspot svg { display: block; width: 100%; height: 100%; }
     .mouse-indicator {
       width: 34px; height: 41px; display: grid; place-items: center;
@@ -234,7 +234,11 @@
     .sprite-meta h2 { font-size: 13px; line-height: 1.4; }
     .sprite-meta h2 span { color: var(--muted); margin-left: 6px; font-weight: 500; }
     .sprite-meta p { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .install-featured { grid-row: span 2; }
+    .install-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .install-guide ol { margin: 0; padding-inline-start: 1.55em; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .install-guide .prompt { padding: 9px 11px; border-radius: 8px; background: #fbf6ec; overflow-wrap: anywhere; }
     .install-card {
       min-width: 0; display: grid; justify-items: start; align-content: start; gap: 11px;
       padding: clamp(15px, 3vw, 28px); background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
@@ -252,6 +256,7 @@
       border: 1px solid #e5ddd1; border-radius: 8px; text-decoration: none;
       background: #fff; font-size: 13px; font-weight: 700; color: var(--ink);
     }
+    .install-card .action { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
     .action.primary { background: #ffe8c7; border-color: #edc48c; }
     .action:hover { filter: brightness(.97); }
     .action:disabled { opacity: .65; }
@@ -283,7 +288,8 @@
       .state-button strong, .state-button small { font-size: 9px; }
       .sprite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
       .sprite-card { padding: 6px; }
-      .install-grid { grid-template-columns: 1fr; }
+      .install-grid { grid-template-columns: minmax(0, 1fr); }
+      .install-featured { grid-row: auto; }
     }
     @media (hover: none) and (pointer: coarse) {
       .mouse-only, .input-hints .mouse-only { display: none; }
@@ -331,7 +337,7 @@
       <nav class="tabs" role="tablist" aria-label="Puppy Cursor">
         <button type="button" id="tabPlay" role="tab" aria-controls="panelPlay" aria-selected="true">Playground</button>
         <button type="button" id="tabSprites" role="tab" aria-controls="panelSprites" aria-selected="false" tabindex="-1">Sprite sheet</button>
-        <button type="button" id="tabInstall" role="tab" aria-controls="panelInstall" aria-selected="false" tabindex="-1">Install</button>
+        <button type="button" id="tabInstall" role="tab" aria-controls="panelInstall" aria-selected="false" tabindex="-1">领用 / 自制</button>
       </nav>
     </div>
   </header>
@@ -390,7 +396,7 @@ To do:
           </div>
           <div id="pointerUi" aria-hidden="true">
             <div id="hotspot" class="hotspot" hidden>
-              <svg viewBox="0 0 16 16"><path d="M8 2v4m0 4v4M2 8h4m4 0h4" stroke="currentColor" stroke-opacity=".65" stroke-width="1" stroke-linecap="round"/><circle cx="8" cy="8" r="1" fill="#fff9e5" stroke="currentColor" stroke-width=".6"/></svg>
+              <svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#2c1d14" fill-opacity=".86"/><circle cx="6" cy="6" r="4" fill="#ffffff"/><circle cx="6" cy="6" r="2.7" fill="currentColor"/></svg>
             </div>
             <div id="mouseIndicator" class="mouse-indicator" hidden>
               <svg viewBox="0 0 26 34" aria-hidden="true">
@@ -415,20 +421,31 @@ To do:
       <div id="spriteGrid" class="sprite-grid"></div>
     </section>
     <section id="panelInstall" role="tabpanel" aria-labelledby="tabInstall" hidden>
-      <div class="intro"><div><h1>Install</h1><p>把小柯基带到 Windows 桌面。</p></div></div>
       <div class="install-grid">
-        <article class="install-card">
+        <article class="install-card install-featured">
           <div class="install-art"><img id="installPuppy" width="128" height="128" alt=""></div>
-          <h2>小柯基奔跑试用指针</h2>
-          <p>96 px · 6 fps · 免费 .ani。下载后可在 Windows 鼠标属性的「指针」页选择文件。</p>
-          <button type="button" class="action primary" id="downloadAni"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>下载 Windows 指针 (.ani)</button>
+          <h2>🎁 免费领用 · 12 态像素小柯基全套指针包</h2>
+          <p>内含全套 15 种 Windows 系统态专属动画（正常稳脸小跑、点击拍爪冒爱心、加载蚊香眼、输入乖坐让位、拖动叼网球、缩放伸懒腰）+ 双击 1 秒一键安装/恢复脚本，零报毒免费拿走！</p>
+          <div class="install-actions">
+            <a class="action primary" id="btnFreeDownloadPack" href="./downloads/PixelCorgi_12State_CursorPack_96px.zip" download>🎁 免费领用小柯基全套 15 态 (.zip)</a>
+            <button type="button" class="action" id="downloadAni"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>单态 6 fps 试用 (.ani)</button>
+          </div>
           <p id="downloadStatus" role="status"></p>
         </article>
         <article class="install-card">
-          <div class="install-art"><svg class="icon" aria-hidden="true"><use href="#icon-paw"></use></svg></div>
-          <h2>全套 15 态定制工坊</h2>
-          <p>定制全套动作，或上传 MP4 视频做自己的萌宠指针。</p>
-          <a class="action" href="./index.html">打开定制工坊 <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+          <h2>✨ 把你家猫狗 / 推图也做成动态鼠标</h2>
+          <p>支持传单图 / 2×2 四宫格 / GIF / 绿幕 MP4 视频，首次全套 15 态免费制作 1 次，第 2 次起仅需 ¥1 奶茶小费无限次换装。</p>
+          <a class="action" href="./index.html">去工坊免费制作 1 次 →</a>
+        </article>
+        <article class="install-card install-guide">
+          <h2>📖 豆包出动物素材 · 3 步速成</h2>
+          <ol>
+            <li>打开豆包，上传一张耳朵和尾巴都看得见的宠物全身照。</li>
+            <li>复制下方咒语，发给豆包生成白底、有深色闭合描边的四宫格。</li>
+            <li>保存成图，去工坊点「传2×2四宫格」，上传后自动切成 4 帧。</li>
+          </ol>
+          <p class="prompt" id="pgDoubaoPrompt">把图里的宠物画成 2×2 四宫格动态贴纸精灵表（4 格大小一致、角色形象与配色 100% 统一），纯平 #FFFFFF 白色背景，无网格线、无边框、无文字、无地面投影，深棕色闭合粗描边。左上：乖坐微笑；右上：迈步抬爪开心小跑；左下：另一侧迈步轻跳；右下：眯眼开心摇尾巴。1:1 正方形，每格四周留足白边不切耳朵尾巴。</p>
+          <button type="button" class="action" id="btnPgCopyDoubao" aria-live="polite">📋 一键复制</button>
         </article>
       </div>
     </section>
@@ -1553,6 +1570,39 @@ To do:
       }
     }
 
+    function bindPromptCopy(button, prompt) {
+      const originalLabel = button.textContent;
+      let resetLabel;
+      button.addEventListener('click', async () => {
+        const text = prompt.textContent.trim();
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (error) {
+          const field = document.createElement('textarea');
+          field.value = text;
+          field.readOnly = true;
+          field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+          document.body.appendChild(field);
+          try {
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            copied = document.execCommand('copy');
+          } catch (error) {
+            // The visible prompt stays available for manual copy.
+          } finally {
+            field.remove();
+            button.focus();
+          }
+        }
+        button.textContent = copied ? '✓ 已复制！去豆包粘贴吧' : '请手动选择并复制咒语';
+        clearTimeout(resetLabel);
+        resetLabel = setTimeout(() => { button.textContent = originalLabel; }, 2000);
+      });
+    }
+
+    bindPromptCopy(get('btnPgCopyDoubao'), get('pgDoubaoPrompt'));
     get('downloadAni').addEventListener('click', downloadSample);
     Object.defineProperty(window, 'PuppyPlayground', {
       value: Object.freeze({

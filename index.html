@@ -53,6 +53,7 @@
   }
   .badge.pink { background: var(--accent-soft); border-color: #f8b4cc; color: #d6336c; }
   .badge.blue { background: #eef1ff; border-color: #c2cbff; color: #4c5ee8; }
+  #unlockBadge[hidden] { display: none; }
 
   .grid {
     display: grid; grid-template-columns: 390px 1fr; gap: 22px; align-items: start;
@@ -111,6 +112,16 @@
   }
   .multi-frame-badge[hidden] { display: none; }
   .dropzone.pixel img { image-rendering: pixelated; }
+
+  .doubao-guide {
+    margin-top: 10px; padding: 9px 11px; border: 1px solid var(--border);
+    border-radius: 12px; background: #fff9fb; font-size: 12px; line-height: 1.55;
+  }
+  .doubao-guide summary { font-weight: 700; color: #a51f55; cursor: pointer; }
+  .doubao-guide h3 { margin: 9px 0 4px; font-size: 12px; }
+  .doubao-guide ol { margin: 0; padding-inline-start: 1.5em; }
+  .doubao-guide p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .doubao-guide .mini-btn { max-width: 100%; min-height: 32px; }
 
   .cursor-style-toggle {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
@@ -466,6 +477,8 @@
     }
     .m-btn-export {
       flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
       padding: 12px 14px;
       border-radius: 14px;
       border: none;
@@ -495,7 +508,9 @@
       <span class="badge pink">15 种全态 .ani 动态光标</span>
       <span class="badge blue">2K/4K 高清不糊 · 支持像素锐利</span>
       <span class="badge">纯本地浏览器处理 · 零隐私上传</span>
-      <span class="unlock-pill" id="unlockBadge" style="display:none;">✓ 已解锁全套无限导出</span>
+      <span class="unlock-pill" id="unlockBadge">🎁 首次全套定制免费体验</span>
+      <a class="badge pink" href="./playground.html" style="text-decoration:none;min-height:30px;display:inline-flex;align-items:center;">🐾 玩 12 态活体小柯基游乐场</a>
+      <a class="badge blue" href="./downloads/PixelCorgi_12State_CursorPack_96px.zip" download style="text-decoration:none;min-height:30px;display:inline-flex;align-items:center;">🎁 免费领小柯基 15 态成品包</a>
     </div>
   </header>
 
@@ -525,6 +540,27 @@
         <div class="drop-main">点击选择，或把图片和视频拖到这里</div>
         <div class="drop-sub">支持 PNG / JPG / WebP / GIF / MP4 / WebM</div>
       </div>
+      <details class="doubao-guide" id="doubaoGuide">
+        <summary>📖 没有素材？点我看「豆包 1 分钟出小动物素材」保姆教程 + 万能咒语</summary>
+        <h3>要准备什么素材？</h3>
+        <ol>
+          <li><b>单张图</b>：发自家猫狗照给豆包，生成 Q 版贴纸，上传到上方图片框。</li>
+          <li><b>4 帧真动态</b>：让豆包生成 2×2 四宫格动作图，在本页点「传2×2四宫格」自动切成 4 帧。</li>
+          <li><b>丝滑视频</b>：用豆包或即梦生成 4 秒纯绿幕循环视频，在本页点「传MP4视频」自动抽 12～16 帧并去绿边。</li>
+        </ol>
+        <h3>3 条必看避坑要点</h3>
+        <ol>
+          <li>写明「纯白无阴影背景 <code>#FFFFFF</code>」，视频用纯绿幕。</li>
+          <li>写明「闭合深色粗描边」，让抠图保住白猫白狗身上的白色。</li>
+          <li>写明「无网格线、无文字」，四周留白，保留完整耳朵和尾巴。</li>
+        </ol>
+        <h3>咒语 A · 单图 Q 版萌宠</h3>
+        <p id="promptSingle">把图里的宠物画成可爱的 Q 版日系手账贴纸，温暖深棕色闭合粗描边，纯平 #FFFFFF 白色背景，无阴影、无文字、完整全身居中留白，不裁切耳朵和尾巴。</p>
+        <button type="button" class="mini-btn" id="btnCopyPromptSingle" aria-live="polite">📋 一键复制</button>
+        <h3>咒语 B · 2×2 四宫格真动态精灵表</h3>
+        <p id="prompt2x2">把图里的宠物画成 2×2 四宫格动态贴纸精灵表（4 格大小一致、角色形象与配色 100% 统一），纯平 #FFFFFF 白色背景，无网格线、无边框、无文字、无地面投影，深棕色闭合粗描边。左上：乖坐微笑；右上：迈步抬爪开心小跑；左下：另一侧迈步轻跳；右下：眯眼开心摇尾巴。1:1 正方形，每格四周留足白边不切耳朵尾巴。</p>
+        <button type="button" class="mini-btn" id="btnCopyPrompt2x2" aria-live="polite">📋 一键复制</button>
+      </details>
       <div class="sample-row">
         <button type="button" class="mini-btn featured" onclick="loadSample('corgi')">🐕 像素柯基（4帧真动）</button>
         <button type="button" class="mini-btn featured" onclick="loadSample('maltese')">🐶 线条马尔济斯（4帧真动）</button>
@@ -652,7 +688,7 @@
 
       <div class="desktop-export-group">
         <button class="primary-btn" id="btnExport">
-          <span id="btnExportText">🔒 解锁并导出全套 15 态动态安装包 (.zip)</span>
+          <span id="btnExportText">🎁 首次免费制作 · 导出全套 15 态安装包 (.zip)</span>
         </button>
         <button class="trial-btn" id="btnTrial">✨ 免费试玩导出 · 无箭头纯角色 (.ani)</button>
         <button class="poster-btn" id="btnPoster">📸 一键保存 15 态萌图展示海报（存相册晒图/做封面）</button>
@@ -700,18 +736,15 @@
 <!-- 手机端吸底快捷操作栏 -->
 <div class="mobile-sticky-bar">
   <button class="m-btn-poster" id="btnMobilePoster">📸 存15态海报</button>
-  <button class="m-btn-export" id="btnMobileExport"><span id="btnMobileExportText">🔒 解锁并导出全套 15 态</span></button>
+  <button class="m-btn-export" id="btnMobileExport"><span id="btnMobileExportText">🎁 首次免费导出 15 态</span></button>
 </div>
 
 <!-- 兑换码解锁弹窗 -->
 <div class="modal-mask" id="unlockModal">
   <div class="modal-card">
     <div class="modal-icon">🎀</div>
-    <h3 class="modal-title">输入专属兑换码 · 永久解锁</h3>
-    <p class="modal-desc">
-      上传图片、智能去白底、15 态预览与真鼠标沙盒全部免费试玩！<br>
-      输入订单自动发送的兑换码，一次解锁即可<b>永久无限次换图导出全套 15 态高清动态安装包</b> ✨
-    </p>
+    <h3 class="modal-title">¥1 奶茶小费 · 解锁永久无限次定制</h3>
+    <p class="modal-desc">你的首次免费定制全套 15 态已体验完成啦！仅需 1 块钱获取专属兑换码，一次解锁即可永久无限次给自家猫狗、推图或 MP4 视频制作全套 15 态动态指针～</p>
     <input class="modal-input" id="keyInput" placeholder="例如：CUTE-XXXX-XXXX" maxlength="20" autocomplete="off">
     <div class="modal-err" id="keyErr"></div>
     <div class="modal-actions">
@@ -789,15 +822,6 @@ const UNLOCK_STORAGE_KEY = 'cute_cursor_unlocked_v1';
 function isUnlocked() {
   try { return localStorage.getItem(UNLOCK_STORAGE_KEY) === '1'; } catch (e) { return false; }
 }
-function refreshUnlockUI() {
-  const ok = isUnlocked();
-  document.getElementById('unlockBadge').style.display = ok ? 'inline-flex' : 'none';
-  document.getElementById('btnExportText').textContent = ok
-    ? '🎁 一键导出全套 15 态动态指针安装包 (.zip)'
-    : '🔒 解锁并导出全套 15 态动态安装包 (.zip)';
-  const mb = document.getElementById('btnMobileExportText');
-  if (mb) mb.textContent = ok ? '🎁 导出全套 15 态 (.zip)' : '🔒 解锁并导出全套 15 态';
-}
 function verifyAndUnlock(rawInput) {
   const norm = (rawInput || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!norm) return false;
@@ -809,6 +833,164 @@ function verifyAndUnlock(rawInput) {
   }
   return false;
 }
+const FREE_USED_STORAGE_KEY = 'cute_cursor_free_used_v1';
+const FREE_QUOTA_DB = 'cute_cursor_quota_db';
+let freeExportUsed = false;
+
+function hasUsedFreeExport() {
+  if (!freeExportUsed) {
+    try { freeExportUsed = localStorage.getItem(FREE_USED_STORAGE_KEY) === '1'; } catch (e) {}
+  }
+  return freeExportUsed;
+}
+
+function rememberFreeExportUsed() {
+  freeExportUsed = true;
+  try { localStorage.setItem(FREE_USED_STORAGE_KEY, '1'); } catch (e) {}
+}
+
+async function syncFreeExportQuota() {
+  let db;
+  try {
+    db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open(FREE_QUOTA_DB, 1);
+      let blocked = false;
+      request.onupgradeneeded = () => request.result.createObjectStore('quota');
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('无法打开本地额度数据库'));
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        if (blocked) request.result.close();
+        else resolve(request.result);
+      };
+    });
+
+    // A used marker from either store restores the other copy.
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('quota', 'readwrite');
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+      const store = tx.objectStore('quota');
+      const request = store.get(FREE_USED_STORAGE_KEY);
+      request.onsuccess = () => {
+        if (request.result === '1') rememberFreeExportUsed();
+        else if (hasUsedFreeExport()) store.put('1', FREE_USED_STORAGE_KEY);
+      };
+    });
+  } catch (e) {
+    // Keep using localStorage or the in-page marker if IndexedDB is unavailable.
+  } finally {
+    if (db) db.close();
+  }
+}
+
+function markFreeExportUsed() {
+  rememberFreeExportUsed();
+  refreshUnlockUI();
+  return syncFreeExportQuota();
+}
+
+function refreshUnlockUI() {
+  const unlocked = isUnlocked();
+  const used = hasUsedFreeExport();
+  const badge = document.getElementById('unlockBadge');
+  badge.hidden = !unlocked && used;
+  badge.textContent = unlocked ? '✓ 已解锁全套无限导出' : '🎁 首次全套定制免费体验';
+
+  const desktop = document.getElementById('btnExportText');
+  const mobile = document.getElementById('btnMobileExportText');
+  if (unlocked) {
+    desktop.textContent = '🎁 一键导出全套 15 态动态指针安装包 (.zip)';
+    mobile.textContent = '🎁 导出全套 15 态 (.zip)';
+  } else if (used) {
+    desktop.textContent = '🔒 ¥1 解锁无限次换图定制 (.zip)';
+    mobile.textContent = '🔒 ¥1 解锁无限次导出';
+  } else {
+    desktop.textContent = '🎁 首次免费制作 · 导出全套 15 态安装包 (.zip)';
+    mobile.textContent = '🎁 首次免费导出 15 态';
+  }
+}
+
+async function exportWithFreeQuota() {
+  if (!hasUsedFreeExport()) await syncFreeExportQuota();
+  if (isUnlocked()) {
+    await exportCursorPackZip();
+  } else if (hasUsedFreeExport()) {
+    refreshUnlockUI();
+    document.getElementById('keyErr').textContent = '';
+    document.getElementById('unlockModal').classList.add('show');
+    setTimeout(() => document.getElementById('keyInput').focus(), 80);
+  } else if (await exportCursorPackZip()) {
+    const quotaSaved = markFreeExportUsed();
+    setStatus('🎉 已免费导出你的第 1 套 15 态动态指针安装包！下次再换新图定制仅需 ¥1 奶茶小费即可解锁无限次～');
+    await quotaSaved;
+  }
+}
+
+async function runPackExport(unlockedByCode = false) {
+  const desktop = document.getElementById('btnExport');
+  const mobile = document.getElementById('btnMobileExport');
+  if (desktop.disabled) return;
+  desktop.disabled = mobile.disabled = true;
+  try {
+    if (unlockedByCode || isUnlocked()) {
+      await exportCursorPackZip();
+      return;
+    }
+    await freeQuotaReady;
+    // Serialize the first successful export across tabs when web locks are available.
+    let lockEntered = false;
+    try {
+      if (!hasUsedFreeExport() && navigator.locks) {
+        await navigator.locks.request(FREE_USED_STORAGE_KEY, () => {
+          lockEntered = true;
+          return exportWithFreeQuota();
+        });
+        return;
+      }
+    } catch (error) {
+      if (lockEntered) throw error;
+    }
+    await exportWithFreeQuota();
+  } finally {
+    desktop.disabled = mobile.disabled = false;
+  }
+}
+
+function bindPromptCopy(button, prompt) {
+  const originalLabel = button.textContent;
+  let resetLabel;
+  button.addEventListener('click', async () => {
+    const text = prompt.textContent.trim();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (error) {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.readOnly = true;
+      field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+      document.body.appendChild(field);
+      try {
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        copied = document.execCommand('copy');
+      } catch (error) {
+        // The visible prompt stays available for manual copy.
+      } finally {
+        field.remove();
+        button.focus();
+      }
+    }
+    button.textContent = copied ? '✓ 已复制！去豆包粘贴吧' : '请手动选择并复制咒语';
+    clearTimeout(resetLabel);
+    resetLabel = setTimeout(() => { button.textContent = originalLabel; }, 2000);
+  });
+}
+
 function exportSingleTrialCursor() {
   if (!state.processedSprite) return;
   const S = state.size;
@@ -838,7 +1020,7 @@ function exportSingleTrialCursor() {
   a.download = `试用体验_${CURSOR_STYLES[state.cursorStyle].trial}_${S}px.${ext}`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  setStatus(`✨ 已导出免费试用单指针「${a.download}」！满意可解锁全套 15 态一键安装包～`);
+  setStatus(`✨ 已导出免费试用单指针「${a.download}」！也可试试全套 15 态一键安装包～`);
 }
 
 // ===================== 1. 主题与 15 态标准 Windows 光标定义 =====================
@@ -1199,15 +1381,9 @@ function initUI() {
   bindExpressionUpload('text', document.getElementById('fileSlotText'),
     document.getElementById('thumbSlotText'), document.getElementById('clearSlotText'));
 
-  document.getElementById('btnExport').onclick = () => {
-    if (isUnlocked()) {
-      exportCursorPackZip();
-    } else {
-      document.getElementById('keyErr').textContent = '';
-      document.getElementById('unlockModal').classList.add('show');
-      setTimeout(() => document.getElementById('keyInput').focus(), 80);
-    }
-  };
+  bindPromptCopy(document.getElementById('btnCopyPromptSingle'), document.getElementById('promptSingle'));
+  bindPromptCopy(document.getElementById('btnCopyPrompt2x2'), document.getElementById('prompt2x2'));
+  document.getElementById('btnExport').onclick = () => runPackExport();
   document.getElementById('btnTrial').onclick = exportSingleTrialCursor;
   document.getElementById('btnModalCancel').onclick = () => document.getElementById('unlockModal').classList.remove('show');
   document.getElementById('btnModalOk').onclick = () => {
@@ -1215,7 +1391,7 @@ function initUI() {
     if (verifyAndUnlock(val)) {
       document.getElementById('unlockModal').classList.remove('show');
       setStatus('🎉 兑换码验证通过！已永久解锁，正在为你打包全套 15 态动态指针...');
-      exportCursorPackZip();
+      runPackExport(true);
     } else {
       document.getElementById('keyErr').textContent = '兑换码不正确哦，请检查是否有空格或输错字母～';
     }
@@ -2623,9 +2799,7 @@ function buildZip(files) {
 function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
 
 async function exportCursorPackZip() {
-  if (!state.processedSprite) return;
-  const btn = document.getElementById('btnExport');
-  btn.disabled = true;
+  if (!state.processedSprite) return false;
   setStatus('正在渲染 15 种高清光标与一键安装脚本，请稍候 1 秒...');
   await new Promise(r => setTimeout(r, 30));
 
@@ -2741,9 +2915,9 @@ async function exportCursorPackZip() {
   } catch (err) {
     console.error(err);
     setStatus('导出失败：' + err.message);
-  } finally {
-    btn.disabled = false;
+    return false;
   }
+  return true;
 }
 
 
@@ -2963,6 +3137,10 @@ function initMobileHooks() {
 
 initUI();
 initMobileHooks();
+const freeQuotaReady = syncFreeExportQuota().then(refreshUnlockUI);
+window.addEventListener('storage', event => {
+  if (event.key === FREE_USED_STORAGE_KEY) refreshUnlockUI();
+});
 loadSample('corgi');
 startAnimLoop();
 </script>
