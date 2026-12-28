@@ -53,7 +53,6 @@
   }
   .badge.pink { background: var(--accent-soft); border-color: #f8b4cc; color: #d6336c; }
   .badge.blue { background: #eef1ff; border-color: #c2cbff; color: #4c5ee8; }
-  #unlockBadge[hidden] { display: none; }
 
   .grid {
     display: grid; grid-template-columns: 390px 1fr; gap: 22px; align-items: start;
@@ -117,10 +116,15 @@
     margin-top: 10px; padding: 9px 11px; border: 1px solid var(--border);
     border-radius: 12px; background: #fff9fb; font-size: 12px; line-height: 1.55;
   }
-  .doubao-guide summary { font-weight: 700; color: #a51f55; cursor: pointer; }
-  .doubao-guide h3 { margin: 9px 0 4px; font-size: 12px; }
-  .doubao-guide ol { margin: 0; padding-inline-start: 1.5em; }
-  .doubao-guide p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .doubao-guide summary { min-height: 32px; padding-block: 6px; font-weight: 800; color: #a51f55; cursor: pointer; }
+  .guide-step { min-width: 0; margin-top: 9px; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+  .guide-step h3 { margin: 0 0 6px; font-size: 13px; }
+  .guide-step :is(ul, ol) { margin: 0; padding-inline-start: 1.5em; }
+  .guide-step li + li { margin-top: 4px; }
+  .guide-step p { margin: 6px 0; }
+  .guide-step :is(p, li) { overflow-wrap: anywhere; }
+  .guide-prompt { margin-top: 9px; padding: 8px; border-radius: 8px; background: #fff5f8; }
+  .guide-prompt h4 { margin: 0; font-size: 12px; }
   .doubao-guide .mini-btn { max-width: 100%; min-height: 32px; }
 
   .cursor-style-toggle {
@@ -298,37 +302,33 @@
     font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
     background: #e6fcf5; color: #099268; border: 1.5px solid #96f2d7;
   }
-  .modal-mask {
-    position: fixed; inset: 0; background: rgba(34, 26, 46, 0.56);
-    backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
-    z-index: 9999; padding: 16px;
+  .tip-btn {
+    display: block; max-width: 100%; min-height: 32px; margin: 9px auto 0; padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff9f5;
+    color: #74544a; font-size: 12px; font-weight: 700; cursor: pointer; overflow-wrap: anywhere;
   }
-  .modal-mask.show { display: flex; }
-  .modal-card {
-    width: 100%; max-width: 420px; background: #fff; border: 2.5px solid #f2d5e3;
-    border-radius: 26px; padding: 26px 24px 22px; box-shadow: 0 24px 60px rgba(42, 26, 52, 0.28);
-    text-align: center;
+  .tip-btn:hover { background: #fff1e8; }
+  .tip-card {
+    width: min(420px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
+    margin: auto; padding: 24px clamp(16px, 5vw, 24px); color: var(--text);
+    background: #fff; border: 2px solid #f2d5e3; border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(42, 26, 52, .22); text-align: center; overflow-wrap: anywhere;
   }
-  .modal-icon { font-size: 38px; margin-bottom: 6px; }
-  .modal-title { font-size: 19px; font-weight: 900; margin: 0 0 8px; color: var(--text); }
-  .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0 0 16px; }
-  .modal-input {
-    width: 100%; padding: 13px 14px; border-radius: 14px; border: 2px solid #e9d2df;
-    font-size: 16px; font-weight: 800; text-align: center; letter-spacing: 1.2px;
-    text-transform: uppercase; outline: none; color: var(--text); margin-bottom: 10px;
+  .tip-card::backdrop { background: rgba(34, 26, 46, .44); }
+  .tip-card h2 { margin: 0 0 9px; font-size: 19px; }
+  .tip-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.65; }
+  .tip-qr, .tip-fallback {
+    margin: 0 auto 16px; padding: 12px; background: #fff8f3;
+    border: 1px solid var(--border); border-radius: 14px; color: #74544a;
   }
-  .modal-input:focus { border-color: var(--accent); background: #fffafd; }
-  .modal-err { font-size: 12.5px; font-weight: 700; color: #e03131; min-height: 18px; margin-bottom: 10px; }
-  .modal-actions { display: flex; gap: 10px; }
-  .modal-cancel {
-    flex: 1; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border);
-    background: #faf6f2; color: var(--muted); font-weight: 700; cursor: pointer;
+  .tip-qr { width: fit-content; max-width: 100%; font-size: 12px; }
+  .tip-qr img { display: block; width: 144px; max-width: 100%; height: auto; margin: 0 auto 8px; border-radius: 8px; }
+  .tip-qr[hidden], .tip-fallback[hidden] { display: none; }
+  .tip-close {
+    width: 100%; min-height: 40px; padding: 9px 12px; border-radius: 12px; border: 1px solid #e7c6d5;
+    background: #fff0f5; color: #a51f55; font-size: 14px; font-weight: 800; cursor: pointer;
   }
-  .modal-ok {
-    flex: 2; padding: 12px; border-radius: 14px; border: none;
-    background: linear-gradient(135deg, #ff6b9d, #7c83ff); color: #fff;
-    font-size: 15px; font-weight: 800; cursor: pointer;
-  }
+  .tip-close:hover { background: #ffe9f2; }
 
   /* ===== 手机端极致适配与指尖交互样式 ===== */
   .poster-btn {
@@ -508,7 +508,7 @@
       <span class="badge pink">15 种全态 .ani 动态光标</span>
       <span class="badge blue">2K/4K 高清不糊 · 支持像素锐利</span>
       <span class="badge">纯本地浏览器处理 · 零隐私上传</span>
-      <span class="unlock-pill" id="unlockBadge">🎁 首次全套定制免费体验</span>
+      <span class="unlock-pill" id="unlockBadge">✨ 全场无限免费定制 · 纯本地零上传</span>
       <a class="badge pink" href="./playground.html" style="text-decoration:none;min-height:30px;display:inline-flex;align-items:center;">🐾 玩 12 态活体小柯基游乐场</a>
       <a class="badge blue" href="./downloads/PixelCorgi_12State_CursorPack_96px.zip" download style="text-decoration:none;min-height:30px;display:inline-flex;align-items:center;">🎁 免费领小柯基 15 态成品包</a>
     </div>
@@ -541,25 +541,48 @@
         <div class="drop-sub">支持 PNG / JPG / WebP / GIF / MP4 / WebM</div>
       </div>
       <details class="doubao-guide" id="doubaoGuide">
-        <summary>📖 没有素材？点我看「豆包 1 分钟出小动物素材」保姆教程 + 万能咒语</summary>
-        <h3>要准备什么素材？</h3>
-        <ol>
-          <li><b>单张图</b>：发自家猫狗照给豆包，生成 Q 版贴纸，上传到上方图片框。</li>
-          <li><b>4 帧真动态</b>：让豆包生成 2×2 四宫格动作图，在本页点「传2×2四宫格」自动切成 4 帧。</li>
-          <li><b>丝滑视频</b>：用豆包或即梦生成 4 秒纯绿幕循环视频，在本页点「传MP4视频」自动抽 12～16 帧并去绿边。</li>
-        </ol>
-        <h3>3 条必看避坑要点</h3>
-        <ol>
-          <li>写明「纯白无阴影背景 <code>#FFFFFF</code>」，视频用纯绿幕。</li>
-          <li>写明「闭合深色粗描边」，让抠图保住白猫白狗身上的白色。</li>
-          <li>写明「无网格线、无文字」，四周留白，保留完整耳朵和尾巴。</li>
-        </ol>
-        <h3>咒语 A · 单图 Q 版萌宠</h3>
-        <p id="promptSingle">把图里的宠物画成可爱的 Q 版日系手账贴纸，温暖深棕色闭合粗描边，纯平 #FFFFFF 白色背景，无阴影、无文字、完整全身居中留白，不裁切耳朵和尾巴。</p>
-        <button type="button" class="mini-btn" id="btnCopyPromptSingle" aria-live="polite">📋 一键复制</button>
-        <h3>咒语 B · 2×2 四宫格真动态精灵表</h3>
-        <p id="prompt2x2">把图里的宠物画成 2×2 四宫格动态贴纸精灵表（4 格大小一致、角色形象与配色 100% 统一），纯平 #FFFFFF 白色背景，无网格线、无边框、无文字、无地面投影，深棕色闭合粗描边。左上：乖坐微笑；右上：迈步抬爪开心小跑；左下：另一侧迈步轻跳；右下：眯眼开心摇尾巴。1:1 正方形，每格四周留足白边不切耳朵尾巴。</p>
-        <button type="button" class="mini-btn" id="btnCopyPrompt2x2" aria-live="polite">📋 一键复制</button>
+        <summary>📖 豆包制作教程 · 3 步做出你的萌宠指针</summary>
+        <section class="guide-step">
+          <h3>第 1 步 · 准备动物素材</h3>
+          <ul>
+            <li><b>懒人版 · 1 张全身图</b>，1 分钟体验，工坊自动配 15 态弹性动效。</li>
+            <li><b>最推荐 · 2×2 四宫格</b>，一张图自动切成 4 帧真迈腿小跑。</li>
+            <li><b>进阶 · 4 秒循环视频</b>，用豆包或即梦生成纯绿幕视频，拖入本页抽 12～16 帧，去绿边、护白毛。</li>
+          </ul>
+        </section>
+        <section class="guide-step">
+          <h3>第 2 步 · 豆包出图 4 条避坑</h3>
+          <ol>
+            <li>出图用纯平 <code>#FFFFFF</code> 白底，无投影、无渐变。视频使用纯绿幕。</li>
+            <li>白猫、白狗加闭合深色粗描边，抠图时保住白毛。</li>
+            <li>四宫格去掉网格线和文字，四周留足白边，耳朵和尾巴完整入镜。</li>
+            <li>同一循环稳住脸型，只动四肢和尾巴，避免画面闪变。</li>
+          </ol>
+          <div class="guide-prompt">
+            <h4>单图 Q 版全身贴纸</h4>
+            <p id="promptSingle">把参考图里的宠物画成 Q 版手账贴纸，保留它原本的脸型和毛色。画完整全身，居中留白，耳朵、四爪与尾巴完整入镜。用闭合深色粗描边、纯平 #FFFFFF 白底，无投影、无渐变、无文字。</p>
+            <button type="button" class="mini-btn" id="btnCopyPromptSingle" aria-live="polite">📋 一键复制</button>
+          </div>
+          <div class="guide-prompt">
+            <h4>2×2 四宫格真迈腿小跑（最推荐）</h4>
+            <p id="prompt2x2">根据参考图，把这只宠物画成 Q 版 2×2 四宫格小跑精灵表。保持同一脸型、配色、身体大小、侧向视角和画面位置，仅改变四肢与尾巴。按左上、右上、左下、右下依次画四帧：前爪前伸、落地承重、另一侧前爪前伸、另一侧落地承重，最后一帧顺滑接回第一帧。画布 1:1，四格等大，纯平 #FFFFFF 白底，闭合深色粗描边，无投影、无渐变、无边框、无网格线、无文字。每格四周留足白边，耳朵、四爪和尾巴完整入镜。</p>
+            <button type="button" class="mini-btn" id="btnCopyPrompt2x2" aria-live="polite">📋 一键复制</button>
+          </div>
+          <div class="guide-prompt">
+            <h4>4 秒纯绿幕循环视频</h4>
+            <p id="promptVideo">根据参考图生成 4 秒宠物侧面小跑循环。固定镜头，角色原地小跑，全身居中留边，耳朵与尾巴始终在画内。保持脸型、毛色、轮廓与光照一致，只动四肢和尾巴，白毛保持白色。背景为平整纯绿 #00FF00，无投影、无渐变、无文字。首尾用同一帧（姿势与位置完全一致），让循环接缝不闪变。</p>
+            <button type="button" class="mini-btn" id="btnCopyPromptVideo" aria-live="polite">📋 一键复制</button>
+          </div>
+        </section>
+        <section class="guide-step">
+          <h3>第 3 步 · 10 秒出包与 Windows 安装</h3>
+          <p>把素材拖进上方上传框。四宫格可点「传2×2四宫格」。调好大小，开启防误触定位点，再点「免费导出全套 15 态安装包 (.zip)」。</p>
+          <ol>
+            <li>下载完成后，务必右键 ZIP 文件，选<b>「全部解压缩」</b>。</li>
+            <li>打开解压后的文件夹，双击 <code>01_双击一键安装指针.bat</code>，1 秒全局生效。</li>
+          </ol>
+          <p>要恢复默认白箭头，随时双击 <code>02_双击一键恢复默认指针.bat</code>。在 Windows「设置 → 辅助功能 → 鼠标指针」里可无损调大小。</p>
+        </section>
       </details>
       <div class="sample-row">
         <button type="button" class="mini-btn featured" onclick="loadSample('corgi')">🐕 像素柯基（4帧真动）</button>
@@ -688,11 +711,12 @@
 
       <div class="desktop-export-group">
         <button class="primary-btn" id="btnExport">
-          <span id="btnExportText">🎁 首次免费制作 · 导出全套 15 态安装包 (.zip)</span>
+          <span id="btnExportText">🎁 免费导出全套 15 态安装包 (.zip)</span>
         </button>
         <button class="trial-btn" id="btnTrial">✨ 免费试玩导出 · 无箭头纯角色 (.ani)</button>
         <button class="poster-btn" id="btnPoster">📸 一键保存 15 态萌图展示海报（存相册晒图/做封面）</button>
       </div>
+      <button type="button" class="tip-btn" id="btnOpenTip">🍖 随缘请小柯基吃零食（自愿打赏）</button>
       <div class="status-bar" id="statusBar"></div>
     </div>
 
@@ -722,10 +746,10 @@
       <div class="preview-grid" id="previewGrid"></div>
 
       <div class="guide-box">
-        <b>⚡ 买家 2 步极速安装指南（随包自动生成脚本，绝不弄乱电脑）：</b><br>
+        <b>⚡ Windows 2 步极速安装指南（随包自动生成脚本，绝不弄乱电脑）：</b><br>
         1. 点击左侧按钮下载 <b>.zip 压缩包</b>，右键选择「全部解压缩」到一个固定文件夹；<br>
-        2. 双击文件夹里的 <b>【双击一键安装指针.bat】</b>，1 秒全局替换成你的专属动态指针！<br>
-        💡 想换回系统自带白色箭头？随时双击包里的 <b>【双击一键恢复默认指针.bat】</b> 即可 1 秒还原；如觉得指针偏大/偏小，在 Windows「设置 → 辅助功能 → 鼠标指针」里可随时拖滑块无损调节大小。
+        2. 双击文件夹里的 <b>【01_双击一键安装指针.bat】</b>，1 秒全局替换成你的专属动态指针！<br>
+        💡 想换回系统自带白色箭头？随时双击包里的 <b>【02_双击一键恢复默认指针.bat】</b> 即可 1 秒还原；如觉得指针偏大/偏小，在 Windows「设置 → 辅助功能 → 鼠标指针」里可随时拖滑块无损调节大小。
       </div>
     </div>
   </div>
@@ -736,23 +760,21 @@
 <!-- 手机端吸底快捷操作栏 -->
 <div class="mobile-sticky-bar">
   <button class="m-btn-poster" id="btnMobilePoster">📸 存15态海报</button>
-  <button class="m-btn-export" id="btnMobileExport"><span id="btnMobileExportText">🎁 首次免费导出 15 态</span></button>
+  <button class="m-btn-export" id="btnMobileExport"><span id="btnMobileExportText">🎁 免费导出 15 态</span></button>
 </div>
 
-<!-- 兑换码解锁弹窗 -->
-<div class="modal-mask" id="unlockModal">
-  <div class="modal-card">
-    <div class="modal-icon">🎀</div>
-    <h3 class="modal-title">¥1 奶茶小费 · 解锁永久无限次定制</h3>
-    <p class="modal-desc">你的首次免费定制全套 15 态已体验完成啦！仅需 1 块钱获取专属兑换码，一次解锁即可永久无限次给自家猫狗、推图或 MP4 视频制作全套 15 态动态指针～</p>
-    <input class="modal-input" id="keyInput" placeholder="例如：CUTE-XXXX-XXXX" maxlength="20" autocomplete="off">
-    <div class="modal-err" id="keyErr"></div>
-    <div class="modal-actions">
-      <button class="modal-cancel" id="btnModalCancel">先再玩玩</button>
-      <button class="modal-ok" id="btnModalOk">立即验证并导出</button>
-    </div>
-  </div>
-</div>
+<dialog class="tip-card" id="tipModal" aria-labelledby="tipTitle" aria-describedby="tipDescription">
+  <h2 id="tipTitle">💛 谢谢你来工坊玩</h2>
+  <p id="tipDescription">工具全程完全免费、不限次数～如果这只小工具帮到了你，可以随缘请小柯基吃根 ¥1 磨牙棒（纯自愿，不打赏也能无限免费做！）</p>
+  <figure class="tip-qr" id="tipQrCard" hidden>
+    <img id="tipQrImage" data-src="./assets/tip_qr.png" alt="自愿打赏收款码">
+    <figcaption>微信/支付宝扫码随缘投喂</figcaption>
+  </figure>
+  <p class="tip-fallback" id="tipFallback">去小红书搜「满格偶像制作组」点赞关注 &amp; 评论晒出你的毛孩子指针，就是对作者最大的鼓励！</p>
+  <form method="dialog">
+    <button type="submit" class="tip-close" autofocus>开心收下，继续免费做</button>
+  </form>
+</dialog>
 
 <script>
 
@@ -819,141 +841,40 @@ function sha256Hex(ascii) {
 }
 
 const UNLOCK_STORAGE_KEY = 'cute_cursor_unlocked_v1';
-function isUnlocked() {
-  try { return localStorage.getItem(UNLOCK_STORAGE_KEY) === '1'; } catch (e) { return false; }
-}
 function verifyAndUnlock(rawInput) {
   const norm = (rawInput || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!norm) return false;
   const h = sha256Hex(KEY_SALT + norm).slice(0, 12);
   if (VALID_HASH_SET.has(h)) {
     try { localStorage.setItem(UNLOCK_STORAGE_KEY, '1'); } catch (e) {}
-    refreshUnlockUI();
     return true;
   }
   return false;
 }
-const FREE_USED_STORAGE_KEY = 'cute_cursor_free_used_v1';
-const FREE_QUOTA_DB = 'cute_cursor_quota_db';
-let freeExportUsed = false;
+let tipAfterExportTimer;
 
-function hasUsedFreeExport() {
-  if (!freeExportUsed) {
-    try { freeExportUsed = localStorage.getItem(FREE_USED_STORAGE_KEY) === '1'; } catch (e) {}
-  }
-  return freeExportUsed;
+function openTipModal(afterExport = false) {
+  clearTimeout(tipAfterExportTimer);
+  const dialog = document.getElementById('tipModal');
+  document.getElementById('tipTitle').textContent = afterExport
+    ? '🎉 全套 15 态动态指针包已开始下载！'
+    : '💛 谢谢你来工坊玩';
+  if (!dialog.open) dialog.showModal();
+
+  const image = document.getElementById('tipQrImage');
+  if (!image.hasAttribute('src')) image.src = image.dataset.src;
 }
 
-function rememberFreeExportUsed() {
-  freeExportUsed = true;
-  try { localStorage.setItem(FREE_USED_STORAGE_KEY, '1'); } catch (e) {}
-}
-
-async function syncFreeExportQuota() {
-  let db;
-  try {
-    db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open(FREE_QUOTA_DB, 1);
-      let blocked = false;
-      request.onupgradeneeded = () => request.result.createObjectStore('quota');
-      request.onblocked = () => {
-        blocked = true;
-        reject(new Error('无法打开本地额度数据库'));
-      };
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        if (blocked) request.result.close();
-        else resolve(request.result);
-      };
-    });
-
-    // A used marker from either store restores the other copy.
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction('quota', 'readwrite');
-      tx.oncomplete = resolve;
-      tx.onabort = () => reject(tx.error);
-      const store = tx.objectStore('quota');
-      const request = store.get(FREE_USED_STORAGE_KEY);
-      request.onsuccess = () => {
-        if (request.result === '1') rememberFreeExportUsed();
-        else if (hasUsedFreeExport()) store.put('1', FREE_USED_STORAGE_KEY);
-      };
-    });
-  } catch (e) {
-    // Keep using localStorage or the in-page marker if IndexedDB is unavailable.
-  } finally {
-    if (db) db.close();
-  }
-}
-
-function markFreeExportUsed() {
-  rememberFreeExportUsed();
-  refreshUnlockUI();
-  return syncFreeExportQuota();
-}
-
-function refreshUnlockUI() {
-  const unlocked = isUnlocked();
-  const used = hasUsedFreeExport();
-  const badge = document.getElementById('unlockBadge');
-  badge.hidden = !unlocked && used;
-  badge.textContent = unlocked ? '✓ 已解锁全套无限导出' : '🎁 首次全套定制免费体验';
-
-  const desktop = document.getElementById('btnExportText');
-  const mobile = document.getElementById('btnMobileExportText');
-  if (unlocked) {
-    desktop.textContent = '🎁 一键导出全套 15 态动态指针安装包 (.zip)';
-    mobile.textContent = '🎁 导出全套 15 态 (.zip)';
-  } else if (used) {
-    desktop.textContent = '🔒 ¥1 解锁无限次换图定制 (.zip)';
-    mobile.textContent = '🔒 ¥1 解锁无限次导出';
-  } else {
-    desktop.textContent = '🎁 首次免费制作 · 导出全套 15 态安装包 (.zip)';
-    mobile.textContent = '🎁 首次免费导出 15 态';
-  }
-}
-
-async function exportWithFreeQuota() {
-  if (!hasUsedFreeExport()) await syncFreeExportQuota();
-  if (isUnlocked()) {
-    await exportCursorPackZip();
-  } else if (hasUsedFreeExport()) {
-    refreshUnlockUI();
-    document.getElementById('keyErr').textContent = '';
-    document.getElementById('unlockModal').classList.add('show');
-    setTimeout(() => document.getElementById('keyInput').focus(), 80);
-  } else if (await exportCursorPackZip()) {
-    const quotaSaved = markFreeExportUsed();
-    setStatus('🎉 已免费导出你的第 1 套 15 态动态指针安装包！下次再换新图定制仅需 ¥1 奶茶小费即可解锁无限次～');
-    await quotaSaved;
-  }
-}
-
-async function runPackExport(unlockedByCode = false) {
+async function runPackExport() {
   const desktop = document.getElementById('btnExport');
   const mobile = document.getElementById('btnMobileExport');
   if (desktop.disabled) return;
+  clearTimeout(tipAfterExportTimer);
   desktop.disabled = mobile.disabled = true;
   try {
-    if (unlockedByCode || isUnlocked()) {
-      await exportCursorPackZip();
-      return;
+    if (await exportCursorPackZip()) {
+      tipAfterExportTimer = setTimeout(() => openTipModal(true), 400);
     }
-    await freeQuotaReady;
-    // Serialize the first successful export across tabs when web locks are available.
-    let lockEntered = false;
-    try {
-      if (!hasUsedFreeExport() && navigator.locks) {
-        await navigator.locks.request(FREE_USED_STORAGE_KEY, () => {
-          lockEntered = true;
-          return exportWithFreeQuota();
-        });
-        return;
-      }
-    } catch (error) {
-      if (lockEntered) throw error;
-    }
-    await exportWithFreeQuota();
   } finally {
     desktop.disabled = mobile.disabled = false;
   }
@@ -985,7 +906,7 @@ function bindPromptCopy(button, prompt) {
         button.focus();
       }
     }
-    button.textContent = copied ? '✓ 已复制！去豆包粘贴吧' : '请手动选择并复制咒语';
+    button.textContent = copied ? '✅ 已复制' : '请手动选择并复制咒语';
     clearTimeout(resetLabel);
     resetLabel = setTimeout(() => { button.textContent = originalLabel; }, 2000);
   });
@@ -1383,23 +1304,29 @@ function initUI() {
 
   bindPromptCopy(document.getElementById('btnCopyPromptSingle'), document.getElementById('promptSingle'));
   bindPromptCopy(document.getElementById('btnCopyPrompt2x2'), document.getElementById('prompt2x2'));
-  document.getElementById('btnExport').onclick = () => runPackExport();
-  document.getElementById('btnTrial').onclick = exportSingleTrialCursor;
-  document.getElementById('btnModalCancel').onclick = () => document.getElementById('unlockModal').classList.remove('show');
-  document.getElementById('btnModalOk').onclick = () => {
-    const val = document.getElementById('keyInput').value;
-    if (verifyAndUnlock(val)) {
-      document.getElementById('unlockModal').classList.remove('show');
-      setStatus('🎉 兑换码验证通过！已永久解锁，正在为你打包全套 15 态动态指针...');
-      runPackExport(true);
-    } else {
-      document.getElementById('keyErr').textContent = '兑换码不正确哦，请检查是否有空格或输错字母～';
-    }
+  bindPromptCopy(document.getElementById('btnCopyPromptVideo'), document.getElementById('promptVideo'));
+  const guide = document.getElementById('doubaoGuide');
+  const openLinkedGuide = () => {
+    if (location.hash === '#doubaoGuide') guide.open = true;
   };
-  document.getElementById('keyInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('btnModalOk').click();
-  });
-  refreshUnlockUI();
+  openLinkedGuide();
+  window.addEventListener('hashchange', openLinkedGuide);
+
+  document.getElementById('btnExport').onclick = runPackExport;
+  document.getElementById('btnTrial').onclick = exportSingleTrialCursor;
+  document.getElementById('btnOpenTip').onclick = () => openTipModal();
+
+  const qr = document.getElementById('tipQrImage');
+  const qrCard = document.getElementById('tipQrCard');
+  const tipFallback = document.getElementById('tipFallback');
+  qr.onload = () => {
+    qrCard.hidden = false;
+    tipFallback.hidden = true;
+  };
+  qr.onerror = () => {
+    qrCard.hidden = true;
+    tipFallback.hidden = false;
+  };
 }
 
 function loadImageSource(src) {
@@ -3118,13 +3045,12 @@ function exportShowcasePoster() {
 }
 
 function initMobileHooks() {
-  const triggerExport = () => document.getElementById('btnExport').click();
   const bp = document.getElementById('btnPoster');
   const bmp = document.getElementById('btnMobilePoster');
   const bme = document.getElementById('btnMobileExport');
   if (bp) bp.onclick = exportShowcasePoster;
   if (bmp) bmp.onclick = exportShowcasePoster;
-  if (bme) bme.onclick = triggerExport;
+  if (bme) bme.onclick = runPackExport;
 
   const bt = document.getElementById('btnToggleGrid');
   if (bt) {
@@ -3139,10 +3065,6 @@ function initMobileHooks() {
 
 initUI();
 initMobileHooks();
-const freeQuotaReady = syncFreeExportQuota().then(refreshUnlockUI);
-window.addEventListener('storage', event => {
-  if (event.key === FREE_USED_STORAGE_KEY) refreshUnlockUI();
-});
 loadSample('corgi');
 startAnimLoop();
 </script>

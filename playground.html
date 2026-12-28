@@ -237,6 +237,12 @@
     .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     .install-featured { grid-row: span 2; }
     .install-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .install-step {
+      display: grid; gap: 8px; min-width: 0; width: 100%; justify-items: start;
+      padding: 11px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere;
+    }
+    .install-step h3 { margin: 0; font-size: 14px; }
+    .install-step .guide-link { color: #74502c; }
     .install-guide ol { margin: 0; padding-inline-start: 1.55em; color: var(--muted); font-size: 13px; line-height: 1.55; }
     .install-guide .prompt { padding: 9px 11px; border-radius: 8px; background: #fbf6ec; overflow-wrap: anywhere; }
     .install-card {
@@ -434,18 +440,35 @@ To do:
         </article>
         <article class="install-card">
           <h2>✨ 把你家猫狗 / 推图也做成动态鼠标</h2>
-          <p>支持传单图 / 2×2 四宫格 / GIF / 绿幕 MP4 视频，首次全套 15 态免费制作 1 次，第 2 次起仅需 ¥1 奶茶小费无限次换装。</p>
-          <a class="action" href="./index.html">去工坊免费制作 1 次 →</a>
+          <p>完全免费、不限次数自制你家猫狗/推图（纯本地处理，喜欢可随缘打赏）。支持单图 / 2×2 四宫格 / GIF / 绿幕 MP4 视频。</p>
+          <a class="action" href="./index.html">免费去工坊制作 →</a>
         </article>
         <article class="install-card install-guide">
-          <h2>📖 豆包出动物素材 · 3 步速成</h2>
-          <ol>
-            <li>打开豆包，上传一张耳朵和尾巴都看得见的宠物全身照。</li>
-            <li>复制下方咒语，发给豆包生成白底、有深色闭合描边的四宫格。</li>
-            <li>保存成图，去工坊点「传2×2四宫格」，上传后自动切成 4 帧。</li>
-          </ol>
-          <p class="prompt" id="pgDoubaoPrompt">把图里的宠物画成 2×2 四宫格动态贴纸精灵表（4 格大小一致、角色形象与配色 100% 统一），纯平 #FFFFFF 白色背景，无网格线、无边框、无文字、无地面投影，深棕色闭合粗描边。左上：乖坐微笑；右上：迈步抬爪开心小跑；左下：另一侧迈步轻跳；右下：眯眼开心摇尾巴。1:1 正方形，每格四周留足白边不切耳朵尾巴。</p>
-          <button type="button" class="action" id="btnPgCopyDoubao" aria-live="polite">📋 一键复制</button>
+          <h2>📖 豆包制作教程 · 3 步速成</h2>
+          <section class="install-step">
+            <h3>Step 1 · 选素材</h3>
+            <p>准备一张耳朵和尾巴都看得见的全身照。单图最快，推荐做 2×2 四宫格，想要更顺滑可做 4 秒纯绿幕循环视频。</p>
+          </section>
+          <section class="install-step">
+            <h3>Step 2 · 避坑与一键复制咒语</h3>
+            <ol>
+              <li>出图用纯平 <code>#FFFFFF</code> 白底，无投影、无渐变。视频使用纯绿幕。</li>
+              <li>白猫、白狗加闭合深色粗描边，抠图时保住白毛。</li>
+              <li>四宫格去掉网格线和文字，四周留足白边，耳朵和尾巴完整入镜。</li>
+              <li>同一循环稳住脸型，只动四肢和尾巴，避免画面闪变。</li>
+            </ol>
+            <p class="prompt" id="pgDoubaoPrompt">根据参考图，把这只宠物画成 Q 版 2×2 四宫格小跑精灵表。保持同一脸型、配色、身体大小、侧向视角和画面位置，仅改变四肢与尾巴。按左上、右上、左下、右下依次画四帧：前爪前伸、落地承重、另一侧前爪前伸、另一侧落地承重，最后一帧顺滑接回第一帧。画布 1:1，四格等大，纯平 #FFFFFF 白底，闭合深色粗描边，无投影、无渐变、无边框、无网格线、无文字。每格四周留足白边，耳朵、四爪和尾巴完整入镜。</p>
+            <button type="button" class="action" id="btnPgCopyDoubao" aria-live="polite">📋 一键复制</button>
+            <a class="action guide-link" href="./index.html#doubaoGuide">去工坊看完整 3 套咒语 →</a>
+          </section>
+          <section class="install-step">
+            <h3>Step 3 · 导出与 Windows 解压安装</h3>
+            <p>把素材拖进工坊，四宫格可点「传2×2四宫格」自动切 4 帧。调大小、开启防误触定位点，再免费导出全套 15 态 ZIP。</p>
+            <ol>
+              <li>右键 ZIP，选<strong>「全部解压缩」</strong>。</li>
+              <li>打开解压后的文件夹，双击 <code>01_双击一键安装指针.bat</code>。双击 <code>02_双击一键恢复默认指针.bat</code> 可恢复默认指针。</li>
+            </ol>
+          </section>
         </article>
       </div>
     </section>
