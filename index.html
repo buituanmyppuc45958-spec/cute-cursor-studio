@@ -96,6 +96,56 @@
   }
   .mini-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
+  .cursor-style-toggle {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    margin-bottom: 10px; padding: 5px; border: 1px solid #efdae8; border-radius: 16px;
+    background: linear-gradient(120deg, #fff0f6, #f0efff);
+  }
+  .cursor-style-option {
+    min-width: 0; padding: 8px 7px; text-align: left; border: 1px solid transparent;
+    border-radius: 11px; background: transparent; color: var(--text); cursor: pointer;
+    font: inherit; overflow-wrap: anywhere;
+  }
+  .cursor-style-option[aria-pressed="true"] {
+    background: #fff; border-color: #f1a9c6; box-shadow: 0 3px 10px rgba(144, 76, 111, 0.13);
+  }
+  .cursor-style-option strong { font-size: 13px; line-height: 1.35; }
+  .cursor-style-option small { display: block; margin-top: 3px; color: #665970; font-size: 11px; }
+  .cursor-style-option .new-label {
+    display: inline-block; margin-left: 3px; padding: 1px 4px; border-radius: 5px;
+    background: #ffe2ed; color: #a51f55; font-size: 10px; font-weight: 800;
+  }
+  .toggle-row[hidden] { display: none; }
+  .toggle-row input { flex: 0 0 auto; }
+  .expression-upload { margin-top: 12px; }
+  .expression-upload summary { font-size: 12px; font-weight: 700; cursor: pointer; }
+  .expression-slots {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px;
+  }
+  .expression-slot {
+    min-width: 0; display: flex; align-items: center; border: 1px solid var(--border);
+    border-radius: 10px; background: #fffbfd;
+  }
+  .expression-picker {
+    position: relative; display: flex; align-items: center; gap: 5px; flex: 1;
+    min-width: 0; padding: 4px; cursor: pointer; font-size: 11px; line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .expression-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .expression-picker:focus-within { outline: 2px solid var(--accent2); border-radius: 9px; }
+  .expression-thumb {
+    position: relative; display: grid; place-items: center; overflow: hidden;
+    flex: 0 0 30px; height: 30px; border-radius: 6px; background: #f6eaf5;
+    color: #8b4375; font-size: 17px;
+  }
+  .expression-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #f6eaf5; }
+  .expression-clear {
+    flex: 0 0 26px; align-self: stretch; padding: 0; border: 0; border-radius: 0 9px 9px 0;
+    background: transparent; color: #763354; font-size: 17px; cursor: pointer;
+  }
+  .expression-clear:hover { background: #ffe2ed; }
+  .expression-clear:disabled { color: #9a8993; cursor: default; background: transparent; }
+
   .divider { height: 1px; background: #f2e8df; margin: 18px 0; }
 
   .ctrl { margin-bottom: 14px; }
@@ -164,6 +214,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 14px; position: relative; user-select: none;
   }
+  .sandbox-stage [data-state] { cursor: inherit; }
   .sandbox-demo-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .demo-pill {
     padding: 9px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
@@ -277,7 +328,7 @@
 
   @media (max-width: 920px) {
     body {
-      padding: 12px 12px 92px;
+      padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
       background-size: 22px 22px;
     }
     header {
@@ -352,13 +403,15 @@
 
     .mobile-quick-tabs {
       display: inline-flex;
+      align-items: center;
+      min-height: 32px;
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
       border: 1px solid #f7bdd1;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 6px 12px;
       cursor: pointer;
     }
 
@@ -367,7 +420,9 @@
     .chip { padding: 8px 11px; font-size: 12px; min-height: 36px; }
     .toggle-row { padding: 10px 12px; font-size: 13px; }
     .toggle-row input { width: 20px; height: 20px; }
-    .desktop-export-group { display: none; }
+    .desktop-export-group { display: contents; }
+    .desktop-export-group .primary-btn,
+    .desktop-export-group .poster-btn { display: none; }
 
     /* 手机底部常驻吸底操作栏：大拇指随时一键存海报/导出全套 */
     .mobile-sticky-bar {
@@ -431,6 +486,21 @@
   <div class="grid">
     <!-- 左侧控制区 -->
     <div class="panel panel-controls">
+      <div class="cursor-style-toggle" id="cursorStyleToggle" role="group" aria-label="指针模式">
+        <button type="button" class="cursor-style-option" data-style="pure" aria-pressed="true">
+          <strong>🐱 无箭头纯角色蹦迪</strong><span class="new-label">NEW</span>
+          <small>Happy Cat 同款 · 纯小人占满画布</small>
+        </button>
+        <button type="button" class="cursor-style-option" data-style="classic" aria-pressed="false">
+          <strong>🏹 经典箭头陪陪</strong>
+          <small>传统箭头 + 萌宠右下角伴随</small>
+        </button>
+      </div>
+      <label class="toggle-row" for="chkHotspotStar">
+        <span>✨ 左上角微光定位小星星（防误触）</span>
+        <input type="checkbox" id="chkHotspotStar" checked>
+      </label>
+      <div class="divider"></div>
       <div class="section-title"><span class="step-num">1</span> 上传你的专属图片</div>
       <div class="dropzone" id="dropzone">
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif">
@@ -443,6 +513,28 @@
         <button class="mini-btn" onclick="loadSample('kitten')">🍓 贝雷帽草莓奶猫</button>
         <button class="mini-btn" onclick="loadSample('idol')">👾 像素双马尾偶像</button>
       </div>
+
+      <details class="expression-upload" open>
+        <summary>🎭 可选：上传多表情图（让点击/忙碌自动变脸！）</summary>
+        <div class="expression-slots">
+          <div class="expression-slot">
+            <label class="expression-picker">
+              <input type="file" id="fileHappy" accept="image/png,image/jpeg,image/webp,image/gif">
+              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbHappy" alt="" hidden></span>
+              <span>兴奋态<br>点击 · 候选</span>
+            </label>
+            <button type="button" class="expression-clear" id="clearHappy" aria-label="清除兴奋态表情图" disabled>×</button>
+          </div>
+          <div class="expression-slot">
+            <label class="expression-picker">
+              <input type="file" id="fileBusy" accept="image/png,image/jpeg,image/webp,image/gif">
+              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbBusy" alt="" hidden></span>
+              <span>忙碌态<br>等待 · 抱笔</span>
+            </label>
+            <button type="button" class="expression-clear" id="clearBusy" aria-label="清除忙碌态表情图" disabled>×</button>
+          </div>
+        </div>
+      </details>
 
       <div class="divider"></div>
       <div class="section-title"><span class="step-num">2</span> 抠图与手账贴纸美化</div>
@@ -477,10 +569,11 @@
       <div class="ctrl">
         <label>主指针动画风格</label>
         <div class="chip-group" id="animChips">
-          <button class="chip active" data-anim="bounce">软萌呼吸蹦跳</button>
-          <button class="chip" data-anim="sway">左右开心摇摆</button>
-          <button class="chip" data-anim="float">梦幻漂浮星光</button>
-          <button class="chip" data-anim="static">纯静态省心</button>
+          <button class="chip active" data-anim="bounce" aria-pressed="true">🐱 Happy Cat 弹性蹦迪</button>
+          <button class="chip" data-anim="heart" aria-pressed="false">💖 比心摇摆</button>
+          <button class="chip" data-anim="spin" aria-pressed="false">💫 欢快蹦迪转圈</button>
+          <button class="chip" data-anim="float" aria-pressed="false">✨ 梦幻漂浮星光</button>
+          <button class="chip" data-anim="static" aria-pressed="false">📌 纯静态省心</button>
         </div>
       </div>
 
@@ -495,8 +588,8 @@
       </div>
 
       <div class="ctrl">
-        <label>角色占比大小 <span class="val" id="valScale">76%</span></label>
-        <input type="range" id="rngScale" min="55" max="90" value="76">
+        <label for="rngScale">角色占比大小 <span class="val" id="valScale">88%</span></label>
+        <input type="range" id="rngScale" min="55" max="94" value="88">
       </div>
 
       <div class="ctrl">
@@ -508,7 +601,7 @@
         <button class="primary-btn" id="btnExport">
           <span id="btnExportText">🔒 解锁并导出全套 15 态动态安装包 (.zip)</span>
         </button>
-        <button class="trial-btn" id="btnTrial">✨ 免费试玩导出：仅导出 1 个「正常箭头」体验清晰度</button>
+        <button class="trial-btn" id="btnTrial">✨ 免费试玩导出 · 无箭头纯角色 (.ani)</button>
         <button class="poster-btn" id="btnPoster">📸 一键保存 15 态萌图展示海报（存相册晒图/做封面）</button>
       </div>
       <div class="status-bar" id="statusBar"></div>
@@ -519,7 +612,7 @@
       <div class="sandbox">
         <div class="sandbox-head">
           <strong>🖱️ 实时体验区（电脑移鼠标 / 手机用手指在框里滑着玩！）</strong>
-          <span class="sandbox-tip" id="sandboxTip">当前体验：正常选择</span>
+          <span class="sandbox-tip" id="sandboxTip">无箭头纯角色蹦迪 · 当前体验：正常选择</span>
         </div>
         <div class="sandbox-stage" id="sandboxStage">
           <canvas id="touchCursorCanvas"></canvas>
@@ -668,8 +761,7 @@ function exportSingleTrialCursor() {
   const S = state.size;
   const isStatic = (state.anim === 'static');
   const def = CURSOR_DEFS[0];
-  const hotX = Math.max(0, Math.min(S - 1, Math.round(def.hot[0] * S)));
-  const hotY = Math.max(0, Math.min(S - 1, Math.round(def.hot[1] * S)));
+  const [hotX, hotY] = getHotspotPixels(def, S);
   const wc = document.createElement('canvas');
   wc.width = S; wc.height = S;
   let bytes, ext;
@@ -683,13 +775,13 @@ function exportSingleTrialCursor() {
       renderCursorFrame(wc, def, f, FRAME_COUNT);
       frames.push(buildCurBytes(dataURLToUint8(wc.toDataURL('image/png')), S, hotX, hotY));
     }
-    bytes = buildAniBytes(frames, 8);
+    bytes = buildAniBytes(frames, getAnimationJiffies());
     ext = 'ani';
   }
   const blob = new Blob([bytes], { type: 'application/octet-stream' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `试用体验_正常箭头_${S}px.${ext}`;
+  a.download = `试用体验_${CURSOR_STYLES[state.cursorStyle].trial}_${S}px.${ext}`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   setStatus(`✨ 已导出免费试用单指针「${a.download}」！满意可解锁全套 15 态一键安装包～`);
@@ -724,23 +816,89 @@ const CURSOR_DEFS = [
   { key: 'UpArrow',     cn: '候选选择',   en: 'Alternate',   file: '15_alternate',   hot: [0.26, 0.10], mode: 'up' },
 ];
 
+const CURSOR_STYLES = {
+  pure: { name: '无箭头纯角色蹦迪', trial: '无箭头纯角色', scale: 88 },
+  classic: { name: '经典箭头陪陪', trial: '正常箭头', scale: 76 },
+};
+const ANIMATION_NAMES = {
+  bounce: 'Happy Cat 弹性蹦迪',
+  heart: '比心摇摆',
+  spin: '欢快蹦迪转圈',
+  float: '梦幻漂浮星光',
+  static: '纯静态省心',
+};
+const PURE_HOTSPOTS = {
+  Arrow: [0.12, 0.12], Hand: [0.12, 0.12], AppStarting: [0.12, 0.12],
+  Help: [0.12, 0.12], UpArrow: [0.12, 0.12], NWPen: [0.12, 0.84],
+  IBeam: [0.18, 0.46], Crosshair: [0.22, 0.22],
+  Wait: [0.50, 0.50], No: [0.50, 0.50], SizeAll: [0.50, 0.50],
+};
+const HOTSPOT_STAR_STATES = new Set(['Arrow', 'Hand', 'AppStarting', 'Help', 'UpArrow']);
+const EXPRESSION_FOR_DEF = {
+  Hand: 'happy', UpArrow: 'happy',
+  Wait: 'busy', AppStarting: 'busy', No: 'busy', NWPen: 'busy',
+};
+const DEFAULT_SPRITE_SETTINGS = { removeBg: false, tol: 36, outline: true, pixelMode: false };
+
 const state = {
   rawImg: null,          // 原始上传 Image/Canvas
   processedSprite: null, // 抠图 + 裁剪透明边 + 可选白边后的高清贴纸 Canvas
   theme: THEMES[0],
   anim: 'bounce',
   size: 96,
-  scalePct: 76,
-  removeBg: false,
-  tol: 36,
-  outline: true,
-  pixelMode: false,
+  cursorStyle: 'pure',
+  hotspotStar: true,
+  scalePct: CURSOR_STYLES.pure.scale,
+  scaleTouched: false,
+  extraRawImgs: { happy: null, busy: null },
+  extraSprites: { happy: null, busy: null },
+  ...DEFAULT_SPRITE_SETTINGS,
   selectedKey: 'Arrow',
   frameIdx: 0,
 };
 
 const FRAME_COUNT = 8; // 8 帧丝滑循环动态指针（体积小巧、流畅度极佳）
 const previewCanvases = {};
+const imageLoadVersions = { main: 0, happy: 0, busy: 0 };
+
+function getEffectiveHotspot(def) {
+  return (state.cursorStyle === 'pure' && PURE_HOTSPOTS[def.key]) || def.hot;
+}
+
+function getHotspotPixels(def, size) {
+  return getEffectiveHotspot(def).map(frac => Math.max(0, Math.min(size - 1, Math.round(frac * size))));
+}
+
+function getSpriteForDef(def) {
+  return state.extraSprites[EXPRESSION_FOR_DEF[def.key]] || state.processedSprite;
+}
+
+function getAnimationJiffies() {
+  return state.cursorStyle === 'pure' && state.anim === 'bounce' ? 7 : 8;
+}
+
+function syncTrialLabel() {
+  const ext = state.anim === 'static' ? 'cur' : 'ani';
+  document.getElementById('btnTrial').textContent = `✨ 免费试玩导出 · ${CURSOR_STYLES[state.cursorStyle].trial} (.${ext})`;
+}
+
+function syncStyleControls() {
+  document.getElementById('cursorStyleToggle').querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.style === state.cursorStyle));
+  });
+  document.getElementById('chkHotspotStar').closest('label').hidden = state.cursorStyle !== 'pure';
+  document.getElementById('rngScale').value = state.scalePct;
+  document.getElementById('valScale').textContent = state.scalePct + '%';
+  syncTrialLabel();
+}
+
+function selectCursor(def) {
+  state.selectedKey = def.key;
+  document.querySelectorAll('.cur-card').forEach(card => {
+    card.classList.toggle('selected', card.dataset.key === def.key);
+  });
+  updateSandboxCursor();
+}
 
 // ===================== 2. 初始化 UI =====================
 function initUI() {
@@ -754,18 +912,39 @@ function initUI() {
       state.theme = t;
       themeBox.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
-      updateSandboxCursor();
+      refreshPreviews();
     };
     themeBox.appendChild(b);
   });
 
+  document.getElementById('cursorStyleToggle').querySelectorAll('button').forEach(button => {
+    button.onclick = () => {
+      if (state.cursorStyle === button.dataset.style) return;
+      state.cursorStyle = button.dataset.style;
+      if (!state.scaleTouched) state.scalePct = CURSOR_STYLES[state.cursorStyle].scale;
+      syncStyleControls();
+      refreshPreviews();
+    };
+  });
+  document.getElementById('chkHotspotStar').onchange = e => {
+    state.hotspotStar = e.target.checked;
+    refreshPreviews();
+  };
+  syncStyleControls();
+
   // 动画胶囊
-  document.querySelectorAll('#animChips .chip').forEach(b => {
-    b.onclick = () => {
-      state.anim = b.dataset.anim;
-      document.querySelectorAll('#animChips .chip').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      updateSandboxCursor();
+  const animChips = document.querySelectorAll('#animChips .chip');
+  animChips.forEach(button => {
+    button.onclick = () => {
+      state.anim = button.dataset.anim;
+      state.frameIdx = 0;
+      animChips.forEach(chip => {
+        const active = chip === button;
+        chip.classList.toggle('active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      });
+      syncTrialLabel();
+      refreshPreviews();
     };
   });
 
@@ -790,54 +969,42 @@ function initUI() {
       <div class="cur-name">${def.cn}</div>
       <div class="cur-en">${def.en}</div>
     `;
-    card.onclick = () => {
-      state.selectedKey = def.key;
-      grid.querySelectorAll('.cur-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-      document.getElementById('sandboxTip').textContent = `当前体验：${def.cn}（${def.en}）`;
-      updateSandboxCursor();
-    };
+    card.onclick = () => selectCursor(def);
     grid.appendChild(card);
     previewCanvases[def.key] = card.querySelector('canvas');
   });
 
   // 沙盒内各状态快捷悬停切换
   document.querySelectorAll('[data-state]').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      const k = el.dataset.state;
-      const def = CURSOR_DEFS.find(d => d.key === k);
-      if (def) {
-        state.selectedKey = k;
-        document.getElementById('sandboxTip').textContent = `当前体验：${def.cn}（${def.en}）`;
-        updateSandboxCursor();
-      }
-    });
+    const def = CURSOR_DEFS.find(d => d.key === el.dataset.state);
+    el.addEventListener('mouseenter', () => selectCursor(def));
   });
 
   // 控件绑定
   document.getElementById('chkRemoveBg').onchange = e => {
     state.removeBg = e.target.checked;
     document.getElementById('tolWrap').style.display = state.removeBg ? 'block' : 'none';
-    rebuildSprite();
+    rebuildAllSprites();
   };
   document.getElementById('rngTol').oninput = e => {
     state.tol = parseInt(e.target.value, 10);
     document.getElementById('valTol').textContent = state.tol;
-    rebuildSprite();
+    rebuildAllSprites();
   };
   document.getElementById('chkOutline').onchange = e => {
     state.outline = e.target.checked;
-    rebuildSprite();
+    rebuildAllSprites();
   };
   document.getElementById('chkPixel').onchange = e => {
     state.pixelMode = e.target.checked;
     document.querySelectorAll('.cur-card').forEach(c => c.classList.toggle('pixel', state.pixelMode));
-    rebuildSprite();
+    rebuildAllSprites();
   };
   document.getElementById('rngScale').oninput = e => {
-    state.scalePct = parseInt(e.target.value, 10);
+    state.scaleTouched = true;
+    state.scalePct = Number(e.target.value);
     document.getElementById('valScale').textContent = state.scalePct + '%';
-    updateSandboxCursor();
+    refreshPreviews();
   };
 
   // 上传与拖拽
@@ -850,7 +1017,14 @@ function initUI() {
     e.preventDefault(); dz.classList.remove('drag');
     if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   };
-  fi.onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+  fi.onchange = () => {
+    if (fi.files[0]) handleFile(fi.files[0]);
+    fi.value = '';
+  };
+  bindExpressionUpload('happy', document.getElementById('fileHappy'),
+    document.getElementById('thumbHappy'), document.getElementById('clearHappy'));
+  bindExpressionUpload('busy', document.getElementById('fileBusy'),
+    document.getElementById('thumbBusy'), document.getElementById('clearBusy'));
 
   document.getElementById('btnExport').onclick = () => {
     if (isUnlocked()) {
@@ -879,23 +1053,60 @@ function initUI() {
   refreshUnlockUI();
 }
 
-function handleFile(file) {
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      state.rawImg = img;
-      // 智能检测图片四角是否不透明纯色，自动提示或勾选去白底
-      const needBg = detectOpaqueCorner(img);
-      document.getElementById('chkRemoveBg').checked = needBg;
-      state.removeBg = needBg;
-      document.getElementById('tolWrap').style.display = needBg ? 'block' : 'none';
-      rebuildSprite();
-      setStatus(`已载入「${file.name}」(${img.width}x${img.height})${needBg ? '，已自动开启智能去底 ✨' : '，透明通道完美识别 ✨'}`);
-    };
-    img.src = ev.target.result;
+function loadImageFile(file, slot, onLoad, onError = () => {}) {
+  const version = ++imageLoadVersions[slot];
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    if (version === imageLoadVersions[slot]) onLoad(img);
   };
-  reader.readAsDataURL(file);
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (version !== imageLoadVersions[slot]) return;
+    onError();
+    setStatus(`无法读取「${file.name}」，请换一张受支持的图片。`);
+  };
+  img.src = url;
+}
+
+function handleFile(file) {
+  loadImageFile(file, 'main', img => {
+    state.rawImg = img;
+    const needBg = detectOpaqueCorner(img);
+    document.getElementById('chkRemoveBg').checked = needBg;
+    state.removeBg = needBg;
+    document.getElementById('tolWrap').style.display = needBg ? 'block' : 'none';
+    rebuildAllSprites();
+    setStatus(`已载入「${file.name}」(${img.width}x${img.height})${needBg ? "，已自动开启智能去底 ✨" : ""}`);
+  });
+}
+
+function bindExpressionUpload(slot, input, thumb, clear) {
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    clear.disabled = false;
+    loadImageFile(file, slot, img => {
+      state.extraRawImgs[slot] = img;
+      state.extraSprites[slot] = processImageToSprite(img, state);
+      thumb.src = state.extraSprites[slot].toDataURL('image/png');
+      thumb.hidden = false;
+      refreshPreviews();
+    }, () => { clear.disabled = !state.extraRawImgs[slot]; });
+  };
+
+  clear.onclick = () => {
+    imageLoadVersions[slot]++;
+    input.value = '';
+    state.extraRawImgs[slot] = null;
+    state.extraSprites[slot] = null;
+    thumb.hidden = true;
+    thumb.removeAttribute('src');
+    clear.disabled = true;
+    refreshPreviews();
+  };
 }
 
 function detectOpaqueCorner(img) {
@@ -917,9 +1128,11 @@ const EMBED_SAMPLES = {
 };
 
 function loadSample(type) {
+  const version = ++imageLoadVersions.main;
   if (EMBED_SAMPLES[type]) {
     const img = new Image();
     img.onload = () => {
+      if (version !== imageLoadVersions.main) return;
       state.rawImg = img;
       document.getElementById('chkRemoveBg').checked = false;
       state.removeBg = false;
@@ -927,7 +1140,7 @@ function loadSample(type) {
       document.getElementById('chkPixel').checked = false;
       state.pixelMode = false;
       document.querySelectorAll('.cur-card').forEach(card => card.classList.remove('pixel'));
-      rebuildSprite();
+      rebuildAllSprites();
     };
     img.src = EMBED_SAMPLES[type];
     return;
@@ -1030,14 +1243,14 @@ function loadSample(type) {
   document.getElementById('chkPixel').checked = (type === 'idol');
   state.pixelMode = (type === 'idol');
   document.querySelectorAll('.cur-card').forEach(card => card.classList.toggle('pixel', state.pixelMode));
-  rebuildSprite();
+  rebuildAllSprites();
 }
 
 // ===================== 4. 智能抠图 + 自动裁剪透明边 + 可爱手账白边 =====================
-function rebuildSprite() {
-  if (!state.rawImg) return;
+function processImageToSprite(rawImg, { removeBg, tol, outline, pixelMode } = DEFAULT_SPRITE_SETTINGS) {
+  if (!rawImg) return null;
   const maxDim = 256;
-  const sw = state.rawImg.width, sh = state.rawImg.height;
+  const sw = rawImg.naturalWidth || rawImg.width, sh = rawImg.naturalHeight || rawImg.height;
   const ratio = Math.min(maxDim / sw, maxDim / sh, 1);
   const w = Math.max(1, Math.round(sw * ratio));
   const h = Math.max(1, Math.round(sh * ratio));
@@ -1045,17 +1258,16 @@ function rebuildSprite() {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = !state.pixelMode;
-  ctx.drawImage(state.rawImg, 0, 0, w, h);
+  ctx.imageSmoothingEnabled = !pixelMode;
+  ctx.drawImage(rawImg, 0, 0, w, h);
 
   // 1) 四角泛洪智能去纯色背景（绝不误伤人物内部白眼珠/白衣服！）
-  if (state.removeBg) {
+  if (removeBg) {
     const imgData = ctx.getImageData(0, 0, w, h);
     const d = imgData.data;
     const vis = new Uint8Array(w * h);
     // 取左上角作为主背景色参考
     const br = d[0], bg = d[1], bb = d[2];
-    const tol = state.tol;
     const q = [];
     for (let x = 0; x < w; x++) { q.push(x); q.push((h - 1) * w + x); }
     for (let y = 0; y < h; y++) { q.push(y * w); q.push(y * w + (w - 1)); }
@@ -1098,19 +1310,19 @@ function rebuildSprite() {
   }
   if (!hasPix) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
   const cw = maxX - minX + 1, ch = maxY - minY + 1;
-  const pad = state.outline ? Math.max(8, Math.round(Math.max(cw, ch) * 0.08)) : 4;
+  const pad = outline ? Math.max(8, Math.round(Math.max(cw, ch) * 0.08)) : 4;
   const out = document.createElement('canvas');
   out.width = cw + pad * 2;
   out.height = ch + pad * 2;
   const octx = out.getContext('2d');
-  octx.imageSmoothingEnabled = !state.pixelMode;
+  octx.imageSmoothingEnabled = !pixelMode;
 
   // 3) 可爱手账白色粗描边（大幅提升在深色/浅色壁纸上的清晰度！）
-  if (state.outline) {
+  if (outline) {
     const sil = document.createElement('canvas');
     sil.width = cw; sil.height = ch;
     const sctx = sil.getContext('2d');
-    sctx.imageSmoothingEnabled = !state.pixelMode;
+    sctx.imageSmoothingEnabled = !pixelMode;
     sctx.drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
     sctx.globalCompositeOperation = 'source-in';
     sctx.fillStyle = '#ffffff';
@@ -1126,9 +1338,23 @@ function rebuildSprite() {
   }
   octx.drawImage(c, minX, minY, cw, ch, pad, pad, cw, ch);
 
-  state.processedSprite = out;
-  document.getElementById('thumbImg').src = out.toDataURL('image/png');
-  updateSandboxCursor();
+  return out;
+}
+
+function rebuildAllSprites() {
+  state.processedSprite = processImageToSprite(state.rawImg, state);
+  if (state.processedSprite) {
+    document.getElementById('thumbImg').src = state.processedSprite.toDataURL('image/png');
+  }
+  state.extraSprites.happy = processImageToSprite(state.extraRawImgs.happy, state);
+  state.extraSprites.busy = processImageToSprite(state.extraRawImgs.busy, state);
+  if (state.extraSprites.happy) {
+    document.getElementById('thumbHappy').src = state.extraSprites.happy.toDataURL('image/png');
+  }
+  if (state.extraSprites.busy) {
+    document.getElementById('thumbBusy').src = state.extraSprites.busy.toDataURL('image/png');
+  }
+  refreshPreviews();
 }
 
 // ===================== 5. 15 种萌系动态光标逐帧渲染引擎 =====================
@@ -1175,7 +1401,7 @@ function drawHeart(ctx, cx, cy, r, color) {
   ctx.restore();
 }
 
-function drawSparkle(ctx, cx, cy, r, color) {
+function drawSparkle(ctx, cx, cy, r, color, borderWidth = 0) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.fillStyle = color;
@@ -1188,6 +1414,13 @@ function drawSparkle(ctx, cx, cy, r, color) {
   }
   ctx.closePath();
   ctx.fill();
+  if (borderWidth > 0) {
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = borderWidth;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1229,20 +1462,167 @@ function drawDoubleArrow(ctx, cx, cy, len, angle, theme) {
   ctx.restore();
 }
 
-function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
-  const S = canvas.width;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, S, S);
-  if (!state.processedSprite) return;
+// 一次蹦跳分为蓄力、起跳、滞空、回落和落地回弹。
+const BOUNCE_POSES = [
+  { lift: 0,     width: 1.10, tilt: 0.02 },
+  { lift: 0.036, width: 0.92, tilt: -0.07 },
+  { lift: 0.102, width: 0.94, tilt: -0.09 },
+  { lift: 0.125, width: 1.01, tilt: -0.03 },
+  { lift: 0.099, width: 1.035, tilt: 0.05 },
+  { lift: 0.053, width: 0.98, tilt: 0.08 },
+  { lift: 0.009, width: 0.91, tilt: 0.035 },
+  { lift: 0,     width: 1.14, tilt: -0.012 },
+];
 
-  const t = frameIdx / totalFrames; // 0..1
-  const ph = t * Math.PI * 2;
-  const theme = state.theme;
-  const spr = state.processedSprite;
-  const isStatic = (state.anim === 'static');
+function getPurePose(def, frameIdx, ph, isStatic) {
+  if (isStatic) return { lift: 0, rot: 0, sx: 1, sy: 1 };
 
+  const kind = def.mode;
+  if (kind === 'busy' || (state.anim === 'spin' && kind !== 'hand' && kind !== 'up')) {
+    const turn = Math.cos(ph);
+    const perspective = 0.38 + Math.abs(turn) * 0.62;
+    return {
+      lift: 0.024 + Math.sin(ph) * 0.024,
+      rot: Math.sin(ph * 2 + 0.35) * 0.14,
+      sx: turn < 0 ? -perspective : perspective,
+      sy: 1 + (1 - perspective) * 0.04,
+    };
+  }
+
+  if (kind === 'help' || kind === 'no' || kind === 'pen') {
+    const tilt = kind === 'no' ? 0.075 : 0.10;
+    return { lift: 0.01 + Math.cos(ph) * 0.01, rot: Math.sin(ph) * tilt, sx: 1, sy: 1 };
+  }
+
+  if (kind === 'hand' || kind === 'up' || kind === 'working' || state.anim === 'bounce') {
+    const pose = BOUNCE_POSES[frameIdx];
+    const effort = { hand: 1.24, up: 1.07, working: 0.58 }[kind] || 1;
+    const sx = 1 + (pose.width - 1) * effort;
+    return { lift: pose.lift * effort, rot: pose.tilt * effort, sx, sy: 1 / sx };
+  }
+
+  if (state.anim === 'float') {
+    return { lift: 0.047 + Math.sin(ph) * 0.043, rot: Math.cos(ph) * 0.055, sx: 1, sy: 1 };
+  }
+
+  const sx = 1 + Math.sin(ph * 2) * 0.026;
+  return { lift: 0.025 * (1 - Math.cos(ph * 2)), rot: Math.sin(ph) * 0.12, sx, sy: 1 / sx };
+}
+
+function getPurePlacement(S, def, spr, pose) {
+  const baseFrac = state.scalePct / 100;
+  const cx = S * ({ ibeam: 0.62, cross: 0.55, ns: 0.56, nwse: 0.54, nesw: 0.46 }[def.mode] || 0.50);
+  const maxBox = S * baseFrac * (def.mode === 'ibeam' ? 0.80 : 0.94);
+  const fit = Math.min(maxBox / spr.width, maxBox / spr.height);
+  const dw = spr.width * fit, dh = spr.height * fit;
+  const cos = Math.abs(Math.cos(pose.rot)), sin = Math.abs(Math.sin(pose.rot));
+  const halfW = Math.abs(pose.sx) * dw / 2, halfH = pose.sy * dh / 2;
+  const extentX = halfW * cos + halfH * sin;
+  const extentY = halfW * sin + halfH * cos;
+  const margin = S * 0.06;
+  const jump = S * pose.lift;
+
+  // 用实际旋转包围盒为描边和腾空留白，并以角色脚底为弹跳基准。
+  const capX = Math.min(cx, S - cx) - margin;
+  const capY = (S - 2 * margin - jump / 2) / 2;
+  const safeScale = Math.min(1, capX / extentX, capY / extentY);
+  const safeExtentY = extentY * safeScale;
+  const groundCenter = def.mode === 'cross' || def.mode === 'we' ? 0.58 : 0.54;
+  const ground = Math.min(S - margin, Math.max(S * groundCenter + dh / 2, margin + safeExtentY * 2));
+  const cy = Math.max(margin + safeExtentY, ground - jump - safeExtentY);
+
+  return { cx, cy, dw: dw * safeScale, dh: dh * safeScale, ground, height: ground - cy - safeExtentY };
+}
+
+function drawContactShadow(ctx, S, placement) {
+  const height = Math.min(1, Math.max(0, placement.height / (0.15 * S)));
+  const rx = Math.min(S * 0.23, placement.dw * 0.42) * (1 - height * 0.35);
+  const ry = S * 0.026 * (1 - height * 0.28);
+  const cy = placement.ground + S * 0.006;
+  ctx.save();
+  ctx.globalAlpha = 1 - height * 0.65;
+  ctx.fillStyle = 'rgba(40, 28, 56, 0.18)';
+  if (state.pixelMode) {
+    const step = Math.max(1, Math.round(S / 64));
+    const rows = Math.max(1, Math.round(ry / step));
+    for (let row = -rows; row <= rows; row++) {
+      const span = rx * Math.sqrt(1 - (row / (rows + 0.5)) ** 2);
+      ctx.fillRect(Math.round(placement.cx - span), Math.round(cy / step) * step + row * step,
+        Math.max(step, Math.round(span * 2)), step);
+    }
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(placement.cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPureCharacter(ctx, S, def, spr, frameIdx, ph, isStatic) {
+  const pose = getPurePose(def, frameIdx, ph, isStatic);
+  const placement = getPurePlacement(S, def, spr, pose);
+  drawContactShadow(ctx, S, placement);
+
+  ctx.save();
+  ctx.translate(placement.cx, placement.cy);
+  ctx.rotate(pose.rot);
+  ctx.scale(pose.sx, pose.sy);
+  ctx.imageSmoothingEnabled = !state.pixelMode;
+  ctx.drawImage(spr, -placement.dw / 2, -placement.dh / 2, placement.dw, placement.dh);
+  ctx.restore();
+}
+
+function drawOrbitLights(ctx, S, ph, theme, compact = false) {
+  const count = compact ? 4 : 6;
+  const cx = S * (compact ? 0.80 : 0.50);
+  const cy = S * (compact ? 0.22 : 0.50);
+  const radius = S * (compact ? 0.105 : 0.395);
+  for (let i = 0; i < count; i++) {
+    const angle = ph + i * Math.PI * 2 / count;
+    const color = i % 2 === 0 ? theme.arrow : theme.glow;
+    const r = S * (compact ? 0.040 : 0.064 + 0.022 * (i % 2));
+    drawSparkle(ctx, cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, r, color);
+  }
+}
+
+function drawHotspotStar(ctx, S, def, ph) {
+  const [x, y] = getHotspotPixels(def, S);
+  const color = def.mode === 'hand' ? '#ff80b0' : state.theme.glow;
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = S * 0.037;
+  drawSparkle(ctx, x, y, S * (0.058 + 0.006 * Math.sin(ph)), color, Math.max(0.75, S * 0.013));
+  ctx.restore();
+}
+
+function drawPurePen(ctx, S, x, y, ph, theme) {
+  // 以笔尖为旋转中心，书写摆动时热点始终固定。
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.78 + Math.sin(ph) * 0.12);
+  ctx.lineWidth = Math.max(1, S * 0.018);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff';
+  ctx.fillStyle = theme.arrow;
+  ctx.beginPath();
+  ctx.roundRect(S * 0.095, -S * 0.052, S * 0.34, S * 0.104, S * 0.032);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffe0b2';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(S * 0.10, -S * 0.049);
+  ctx.lineTo(S * 0.10, S * 0.049);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = theme.accent;
+  ctx.beginPath();
+  ctx.moveTo(S * 0.39, -S * 0.035); ctx.lineTo(S * 0.39, S * 0.035); ctx.stroke();
+  ctx.restore();
+}
+
+function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme) {
   // 角色主体默认动态（不同状态各有特色萌动！）
-  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1;
+  let dy = 0, rot = 0, sx = 1, sy = 1;
   if (!isStatic) {
     if (def.mode === 'busy') {
       rot = Math.sin(ph) * 0.22;
@@ -1255,9 +1635,14 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
       dy = -Math.abs(Math.sin(ph)) * S * 0.055;
       sx = 1 + Math.cos(ph * 2) * 0.035;
       sy = 1 - Math.cos(ph * 2) * 0.035;
-    } else if (state.anim === 'sway') {
+    } else if (state.anim === 'heart') {
       rot = Math.sin(ph) * 0.14;
       dy = Math.sin(ph * 2) * S * 0.02;
+    } else if (state.anim === 'spin') {
+      const turn = Math.cos(ph);
+      sx = Math.sign(turn) * (0.40 + Math.abs(turn) * 0.60);
+      rot = Math.sin(ph) * 0.11;
+      dy = -Math.abs(Math.sin(ph)) * S * 0.052;
     } else if (state.anim === 'float') {
       dy = Math.sin(ph) * S * 0.055;
       rot = Math.cos(ph) * 0.06;
@@ -1294,49 +1679,77 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
   const fit = Math.min(maxBox / spr.width, maxBox / spr.height);
   const dw = spr.width * fit, dh = spr.height * fit;
   ctx.save();
-  ctx.translate(cx + dx, cy + dy);
+  const extentX = (Math.abs(Math.cos(rot) * sx) * dw + Math.abs(Math.sin(rot) * sy) * dh) / 2;
+  const extentY = (Math.abs(Math.sin(rot) * sx) * dw + Math.abs(Math.cos(rot) * sy) * dh) / 2;
+  const x = Math.max(extentX, Math.min(S - extentX, cx));
+  const y = Math.max(extentY, Math.min(S - extentY, cy + dy));
+  ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(sx, sy);
   ctx.imageSmoothingEnabled = !state.pixelMode;
   ctx.drawImage(spr, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
+}
 
-  // 按不同光标状态绘制精准高颜值功能指示标（确保一眼看懂且点击热点 100% 精准！）
+function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
+  const S = canvas.width;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, S, S);
+  const spr = getSpriteForDef(def);
+  if (!spr) return;
+
+  const isStatic = state.anim === 'static';
+  const ph = isStatic ? 0 : frameIdx / totalFrames * Math.PI * 2;
+  const theme = state.theme;
+  const pure = state.cursorStyle === 'pure';
+
+  if (pure) {
+    drawPureCharacter(ctx, S, def, spr, frameIdx, ph, isStatic);
+  } else {
+    drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme);
+  }
+  const [hotX, hotY] = getHotspotPixels(def, S);
+
+
+  // 功能图标以各状态热点为基准，经典模式保留原位置。
   if (def.mode === 'arrow') {
-    drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.40, theme);
-    if (!isStatic && state.anim === 'float') {
-      drawSparkle(ctx, S * 0.85, S * (0.24 - 0.05 * Math.sin(ph)), S * 0.085, theme.glow);
-    }
+    if (!pure) drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.40, theme);
   } else if (def.mode === 'hand') {
     // 萌系小圆点指针 + 飘起双粉红小爱心
-    drawCuteArrow(ctx, S * 0.14, S * 0.08, S * 0.36, theme, -0.18);
+    if (!pure) drawCuteArrow(ctx, S * 0.14, S * 0.08, S * 0.36, theme, -0.18);
     const lift = isStatic ? 0 : Math.sin(ph) * S * 0.06;
     drawHeart(ctx, S * 0.82, S * 0.24 - lift, S * 0.11, theme.accent);
-    drawHeart(ctx, S * 0.66, S * 0.16 + lift * 0.7, S * 0.07, theme.glow);
+    drawHeart(ctx, S * (pure ? 0.23 : 0.66), S * (pure ? 0.30 : 0.16) + lift * 0.7, S * 0.075, theme.glow);
   } else if (def.mode === 'working') {
-    drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.38, theme);
-    // 右上角旋转迷你星环
-    ctx.save();
-    ctx.translate(S * 0.80, S * 0.22);
-    for (let i = 0; i < 4; i++) {
-      const a = ph + i * Math.PI / 2;
-      ctx.fillStyle = i % 2 === 0 ? theme.arrow : theme.glow;
-      ctx.beginPath(); ctx.arc(Math.cos(a) * S * 0.11, Math.sin(a) * S * 0.11, S * 0.036, 0, Math.PI * 2); ctx.fill();
+    if (pure) drawOrbitLights(ctx, S, ph, theme, true);
+    else {
+      drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.38, theme);
+      // 右上角旋转迷你环
+      ctx.save();
+      ctx.translate(S * 0.80, S * 0.22);
+      for (let i = 0; i < 4; i++) {
+        const a = ph + i * Math.PI / 2;
+        ctx.fillStyle = i % 2 === 0 ? theme.arrow : theme.glow;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * S * 0.11, Math.sin(a) * S * 0.11, S * 0.036, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
-    ctx.restore();
+  } else if (def.mode === 'busy') {
+    if (pure) drawOrbitLights(ctx, S, ph, theme);
   } else if (def.mode === 'ibeam') {
     // 清晰优雅 I 字输入光标在左侧
-    const ix = S * 0.22;
+    const ix = pure ? hotX : S * 0.22;
+    const iy = pure ? hotY : S * 0.46;
     ctx.strokeStyle = theme.border; ctx.lineWidth = S * 0.11; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(ix, S * 0.14); ctx.lineTo(ix, S * 0.78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, S * 0.14); ctx.lineTo(ix + S * 0.10, S * 0.14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, S * 0.78); ctx.lineTo(ix + S * 0.10, S * 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix, iy - S * 0.32); ctx.lineTo(ix, iy + S * 0.32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy - S * 0.32); ctx.lineTo(ix + S * 0.10, iy - S * 0.32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy + S * 0.32); ctx.lineTo(ix + S * 0.10, iy + S * 0.32); ctx.stroke();
     ctx.strokeStyle = theme.arrow; ctx.lineWidth = S * 0.055;
-    ctx.beginPath(); ctx.moveTo(ix, S * 0.14); ctx.lineTo(ix, S * 0.78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, S * 0.14); ctx.lineTo(ix + S * 0.10, S * 0.14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, S * 0.78); ctx.lineTo(ix + S * 0.10, S * 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix, iy - S * 0.32); ctx.lineTo(ix, iy + S * 0.32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy - S * 0.32); ctx.lineTo(ix + S * 0.10, iy - S * 0.32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy + S * 0.32); ctx.lineTo(ix + S * 0.10, iy + S * 0.32); ctx.stroke();
   } else if (def.mode === 'help') {
-    drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.36, theme);
+    if (!pure) drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.36, theme);
     drawBadgeCircle(ctx, S * 0.80, S * 0.22 - (isStatic ? 0 : Math.abs(Math.sin(ph)) * S * 0.04), S * 0.15, '?', theme.accent);
   } else if (def.mode === 'no') {
     ctx.save();
@@ -1347,11 +1760,14 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
     ctx.beginPath(); ctx.moveTo(S * 0.68, S * 0.14); ctx.lineTo(S * 0.88, S * 0.34); ctx.stroke();
     ctx.restore();
   } else if (def.mode === 'cross') {
-    const cx0 = S * 0.26, cy0 = S * 0.26, arm = S * 0.18;
+    const cx0 = pure ? hotX : S * 0.26, cy0 = pure ? hotY : S * 0.26;
+    const arm = S * (pure ? 0.14 : 0.18);
     ctx.strokeStyle = theme.border; ctx.lineWidth = S * 0.095; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(cx0 - arm, cy0); ctx.lineTo(cx0 + arm, cy0); ctx.moveTo(cx0, cy0 - arm); ctx.lineTo(cx0, cy0 + arm); ctx.stroke();
     ctx.strokeStyle = theme.arrow; ctx.lineWidth = S * 0.048;
     ctx.beginPath(); ctx.moveTo(cx0 - arm, cy0); ctx.lineTo(cx0 + arm, cy0); ctx.moveTo(cx0, cy0 - arm); ctx.lineTo(cx0, cy0 + arm); ctx.stroke();
+  } else if (def.mode === 'pen' && pure) {
+    drawPurePen(ctx, S, hotX, hotY, ph, theme);
   } else if (def.mode === 'pen') {
     ctx.save();
     ctx.translate(S * 0.26, S * 0.66);
@@ -1362,43 +1778,76 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
     ctx.beginPath(); ctx.moveTo(-S * 0.14, -S * 0.07); ctx.lineTo(-S * 0.26, 0); ctx.lineTo(-S * 0.14, S * 0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
   } else if (def.mode === 'ns') {
-    drawDoubleArrow(ctx, S * 0.22, S * 0.50, S * 0.56, Math.PI / 2, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.22, pure ? hotY : S * 0.50, S * 0.56, Math.PI / 2, theme);
   } else if (def.mode === 'we') {
-    drawDoubleArrow(ctx, S * 0.50, S * 0.22, S * 0.56, 0, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.50, pure ? hotY : S * 0.22, S * 0.56, 0, theme);
   } else if (def.mode === 'nwse') {
-    drawDoubleArrow(ctx, S * 0.26, S * 0.26, S * 0.44, Math.PI / 4, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.26, pure ? hotY : S * 0.26, S * 0.44, Math.PI / 4, theme);
   } else if (def.mode === 'nesw') {
-    drawDoubleArrow(ctx, S * 0.74, S * 0.26, S * 0.44, -Math.PI / 4, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.74, pure ? hotY : S * 0.26, S * 0.44, -Math.PI / 4, theme);
   } else if (def.mode === 'move') {
-    drawDoubleArrow(ctx, S * 0.24, S * 0.24, S * 0.38, 0, theme);
-    drawDoubleArrow(ctx, S * 0.24, S * 0.24, S * 0.38, Math.PI / 2, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.24, pure ? hotY : S * 0.24, S * (pure ? 0.30 : 0.38), 0, theme);
+    drawDoubleArrow(ctx, pure ? hotX : S * 0.24, pure ? hotY : S * 0.24, S * (pure ? 0.30 : 0.38), Math.PI / 2, theme);
   } else if (def.mode === 'up') {
-    drawCuteArrow(ctx, S * 0.26, S * 0.10, S * 0.36, theme, -0.52);
+    if (pure) drawSparkle(ctx, S * 0.50, S * 0.102, S * (0.057 + Math.sin(ph) * 0.007), theme.arrow, S * 0.012);
+    else drawCuteArrow(ctx, S * 0.26, S * 0.10, S * 0.36, theme, -0.52);
   }
+
+  if (!isStatic && def.mode === 'arrow') {
+    if (state.anim === 'heart') {
+      for (let i = 0; i < 2; i++) {
+        const phase = (frameIdx / totalFrames + i * 0.45) % 1;
+        ctx.save();
+        ctx.globalAlpha = Math.min(phase * 5, (1 - phase) * 3, 1);
+        drawHeart(ctx, S * (0.75 + i * 0.12), S * (0.41 - phase * 0.25), S * (0.10 - i * 0.023),
+          i === 0 ? theme.accent : theme.glow);
+        ctx.restore();
+      }
+    } else if (state.anim === 'spin') {
+      drawSparkle(ctx, S * 0.84, S * 0.22, S * (0.07 + Math.sin(ph) * 0.022), theme.arrow, S * 0.012);
+      drawSparkle(ctx, S * 0.20, S * 0.75, S * (0.065 - Math.sin(ph) * 0.020), theme.glow);
+    } else if (state.anim === 'float') {
+      drawSparkle(ctx, S * (0.79 + 0.07 * Math.cos(ph)), S * (0.24 - 0.05 * Math.sin(ph)), S * 0.073, theme.glow);
+      if (pure) drawSparkle(ctx, S * (0.21 - 0.07 * Math.cos(ph)), S * (0.70 + 0.07 * Math.sin(ph)), S * 0.054, theme.arrow);
+    }
+  }
+
+  if (pure && state.hotspotStar && HOTSPOT_STAR_STATES.has(def.key)) drawHotspotStar(ctx, S, def, ph);
 }
 
 // 实时预览动画循环 + 沙盒真鼠标 CSS cursor 动态切换
-let sandboxCanvas = document.createElement('canvas');
+const sandboxCanvas = document.createElement('canvas');
 sandboxCanvas.width = 64; sandboxCanvas.height = 64;
 
 function updateSandboxCursor() {
-  if (!state.processedSprite) return;
   const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
+  document.getElementById('sandboxTip').textContent =
+    `${CURSOR_STYLES[state.cursorStyle].name} · 当前体验：${def.cn}（${def.en}）`;
+  if (!state.processedSprite) return;
   renderCursorFrame(sandboxCanvas, def, state.frameIdx, FRAME_COUNT);
   const url = sandboxCanvas.toDataURL('image/png');
-  const hx = Math.round(def.hot[0] * 64), hy = Math.round(def.hot[1] * 64);
+  const [hx, hy] = getHotspotPixels(def, sandboxCanvas.width);
   document.getElementById('sandboxStage').style.cursor = `url(${url}) ${hx} ${hy}, auto`;
 }
 
-function startAnimLoop() {
-  setInterval(() => {
-    if (!state.processedSprite) return;
-    state.frameIdx = (state.frameIdx + 1) % FRAME_COUNT;
+function refreshPreviews() {
+  if (state.processedSprite) {
     CURSOR_DEFS.forEach(def => {
       renderCursorFrame(previewCanvases[def.key], def, state.frameIdx, FRAME_COUNT);
     });
-    updateSandboxCursor();
-  }, 135);
+  }
+  updateSandboxCursor();
+}
+
+function startAnimLoop() {
+  function tick() {
+    if (state.processedSprite && state.anim !== 'static') {
+      state.frameIdx = (state.frameIdx + 1) % FRAME_COUNT;
+      refreshPreviews();
+    }
+    setTimeout(tick, getAnimationJiffies() * 1000 / 60);
+  }
+  setTimeout(tick, getAnimationJiffies() * 1000 / 60);
 }
 
 // ===================== 6. 标准 Windows 高清 PNG-in-CUR 与 RIFF .ANI 二进制编码器 =====================
@@ -1580,6 +2029,7 @@ async function exportCursorPackZip() {
     const S = state.size;
     const isStatic = (state.anim === 'static');
     const ext = isStatic ? 'cur' : 'ani';
+    const jifRate = getAnimationJiffies();
     const rawName = (document.getElementById('schemeName').value || '我的专属萌宠指针').trim().replace(/[\\/:*?"<>|]/g, '_');
     const safeAsciiScheme = 'CustomCuteCursor';
 
@@ -1588,8 +2038,7 @@ async function exportCursorPackZip() {
     const zipFiles = [];
 
     for (const def of CURSOR_DEFS) {
-      const hotX = Math.max(0, Math.min(S - 1, Math.round(def.hot[0] * S)));
-      const hotY = Math.max(0, Math.min(S - 1, Math.round(def.hot[1] * S)));
+      const [hotX, hotY] = getHotspotPixels(def, S);
 
       if (isStatic) {
         renderCursorFrame(workCanvas, def, 0, FRAME_COUNT);
@@ -1603,7 +2052,7 @@ async function exportCursorPackZip() {
           const png = dataURLToUint8(workCanvas.toDataURL('image/png'));
           frames.push(buildCurBytes(png, S, hotX, hotY));
         }
-        const ani = buildAniBytes(frames, 8);
+        const ani = buildAniBytes(frames, jifRate);
         zipFiles.push({ name: `cursors/${def.file}.ani`, data: ani });
       }
     }
@@ -1642,10 +2091,16 @@ async function exportCursorPackZip() {
       'pause',
     ].join('\r\n');
 
+    const expressionLabels = [];
+    if (state.extraSprites.happy) expressionLabels.push('兴奋态（链接点击、候选选择）');
+    if (state.extraSprites.busy) expressionLabels.push('忙碌态（等待、后台运行、不可用、手写笔迹）');
     const readmeTxt = [
       `【${rawName}】Windows 高清鼠标指针使用说明`,
       '========================================',
       `清晰度：${S}x${S}px（${isStatic ? '静态高清 .cur' : '8帧丝滑动态 .ani'}）`,
+      '',
+      `模式：${CURSOR_STYLES[state.cursorStyle].name}版`,
+      `多表情：${expressionLabels.length ? expressionLabels.join("、") : "全部状态使用主图"}`,
       '',
       '⚡ 2 步极速安装：',
       '1. 请先右键本压缩包 -> 选择【全部解压缩】（不要在压缩软件里直接双击脚本！）',
@@ -1709,7 +2164,7 @@ function initTouchStage() {
   if (!stage || !cv) return;
 
   function resizeCv() {
-    const r = stage.getBoundingClientRect();
+    const r = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.max(1, Math.round(r.width * dpr));
     cv.height = Math.max(1, Math.round(r.height * dpr));
@@ -1723,38 +2178,34 @@ function initTouchStage() {
   window.addEventListener('resize', resizeCv);
 
   function localPos(ev) {
-    const r = stage.getBoundingClientRect();
-    const pt = ev.touches ? ev.touches[0] : ev;
-    return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+    const r = cv.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
 
   // 支持手指拖动/点击 & 电脑端点击冒爱心！
   stage.addEventListener('pointerdown', ev => {
     const p = localPos(ev);
-    touchFx.active = true;
+    touchFx.active = ev.pointerType === 'touch';
     touchFx.x = p.x; touchFx.y = p.y;
     spawnBurst(p.x, p.y, 7);
     // 如果点到了里面的演示胶囊，同时切换对应光标状态
     const hit = ev.target.closest('[data-state]');
     if (hit) {
-      const k = hit.dataset.state;
-      const def = CURSOR_DEFS.find(d => d.key === k);
-      if (def) {
-        state.selectedKey = k;
-        document.getElementById('sandboxTip').textContent = `当前体验：${def.cn}（${def.en}）`;
-        document.querySelectorAll('.cur-card').forEach(c => c.classList.toggle('selected', c.dataset.key === k));
-        updateSandboxCursor();
-      }
+      const def = CURSOR_DEFS.find(d => d.key === hit.dataset.state);
+      if (def) selectCursor(def);
     }
   });
   stage.addEventListener('pointermove', ev => {
     if (ev.pointerType === 'touch' || ev.buttons > 0) {
       const p = localPos(ev);
-      touchFx.active = true;
+      touchFx.active = ev.pointerType === 'touch';
       touchFx.x = p.x; touchFx.y = p.y;
       if (Math.random() < 0.25) spawnBurst(p.x, p.y, 1);
     }
   });
+
+  stage.addEventListener('pointercancel', () => { touchFx.active = false; });
+  stage.addEventListener('pointerup', () => { touchFx.active = false; });
 
   function drawTouchLoop() {
     const ctx = cv.getContext('2d');
@@ -1775,16 +2226,18 @@ function initTouchStage() {
     }
 
     // 2. 在触屏设备（或用户按住拖动时）于指尖同步渲染超大高清动态指针，手机玩起来超级丝滑直观！
-    if (window.innerWidth <= 920 || touchFx.active) {
+    if (state.processedSprite && (window.innerWidth <= 920 || IS_MOBILE || touchFx.active)) {
       const src = previewCanvases[state.selectedKey] || previewCanvases['Arrow'];
       if (src) {
         const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
         const drawSz = 68;
-        const hx = def.hot[0] * drawSz, hy = def.hot[1] * drawSz;
+        const [hx, hy] = getHotspotPixels(def, src.width);
+        const displayScale = drawSz / src.width;
         ctx.save();
         ctx.shadowColor = 'rgba(20, 12, 36, 0.35)';
         ctx.shadowBlur = 10;
-        ctx.drawImage(src, touchFx.x - hx, touchFx.y - hy, drawSz, drawSz);
+        ctx.imageSmoothingEnabled = !state.pixelMode;
+        ctx.drawImage(src, touchFx.x - hx * displayScale, touchFx.y - hy * displayScale, drawSz, drawSz);
         ctx.restore();
       }
     }
@@ -1814,23 +2267,26 @@ function exportShowcasePoster() {
 
   const rawName = (document.getElementById('schemeName').value || '我的专属萌宠指针').trim();
   // 顶部标题条
-  ctx.fillStyle = state.theme.arrow;
-  ctx.beginPath(); ctx.roundRect(64, 54, 244, 48, 24); ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  const styleLabel = state.cursorStyle === 'pure' ? '无箭头纯角色' : CURSOR_STYLES.classic.name;
+  const badgeText = `${styleLabel} · 15 态${state.anim === "static" ? "静态" : "动态"}指针`;
   ctx.font = '800 24px "Microsoft YaHei", sans-serif';
+  const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 48;
+  ctx.fillStyle = state.theme.arrow;
+  ctx.beginPath(); ctx.roundRect(64, 54, badgeW, 48, 24); ctx.fill();
+  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('15 态高清动态指针', 186, 79);
+  ctx.fillText(badgeText, 64 + badgeW / 2, 79);
 
   ctx.fillStyle = '#3a3042';
   ctx.font = '900 54px "Microsoft YaHei", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(rawName, 64, 158);
+  ctx.fillText(rawName, 64, 158, W - 128);
   ctx.fillStyle = '#8a7f96';
   ctx.font = '600 26px "Microsoft YaHei", sans-serif';
-  ctx.fillText(`Windows 10/11 适用 · ${state.size}px 超清 · 双击一键安装/还原`, 64, 210);
+  ctx.fillText(`${state.size} × ${state.size}px · ${ANIMATION_NAMES[state.anim]} · Windows 10/11`, 64, 210);
 
   // 3 列 × 5 行（或 5 列 × 3 行？3:4 竖版用 3列×5行 每格超清晰大气！）
-  const cols = 3, rows = 5;
+  const cols = 3;
   const gx0 = 56, gy0 = 258, gapX = 24, gapY = 20;
   const cardW = (W - gx0 * 2 - gapX * (cols - 1)) / cols;
   const cardH = 202;
@@ -1848,7 +2304,9 @@ function exportShowcasePoster() {
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 22); ctx.fill(); ctx.stroke();
 
-    renderCursorFrame(tmp, def, 2, FRAME_COUNT);
+    const posterFrame = state.anim === 'static' ? 0 : ((def.mode === 'busy' || state.anim === 'spin') ? 1 : 2);
+    renderCursorFrame(tmp, def, posterFrame, FRAME_COUNT);
+    ctx.imageSmoothingEnabled = !state.pixelMode;
     ctx.drawImage(tmp, x + (cardW - 134) / 2, y + 12, 134, 134);
 
     ctx.fillStyle = '#3a3042';
