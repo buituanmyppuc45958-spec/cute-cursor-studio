@@ -96,6 +96,14 @@
   }
   .mini-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .sample-row .mini-btn { min-height: 32px; max-width: 100%; overflow-wrap: anywhere; }
+  .mini-btn.video-upload {
+    border-color: #a51f55; background: linear-gradient(115deg, #ac275c, #813a89);
+    color: #fff; box-shadow: 0 3px 9px rgba(129, 58, 137, 0.22);
+  }
+  .mini-btn.video-upload:hover { background: linear-gradient(115deg, #96224f, #713478); }
+  .sample-row .chip-group { justify-content: center; min-width: 0; }
+  #bgModeChips { margin-bottom: 8px; }
+  .ctrl .fps-hint { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
   .mini-btn.featured { border-color: #eab0c8; color: var(--accent); background: var(--accent-soft); }
   .multi-frame-badge {
     display: inline-block; margin: 0 0 8px; padding: 4px 9px; border-radius: 999px;
@@ -128,7 +136,7 @@
   .expression-upload { margin-top: 12px; }
   .expression-upload summary { font-size: 12px; font-weight: 700; cursor: pointer; }
   .expression-slots {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 7px; margin-top: 7px;
   }
   .expression-slot {
     min-width: 0; display: flex; align-items: center; border: 1px solid var(--border);
@@ -509,13 +517,13 @@
         <input type="checkbox" id="chkHotspotStar" checked>
       </label>
       <div class="divider"></div>
-      <div class="section-title"><span class="step-num">1</span> 上传你的专属图片</div>
+      <div class="section-title"><span class="step-num">1</span> 上传你的图片或视频</div>
       <div class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm">
         <div class="drop-preview"><img id="thumbImg" alt="预览"></div>
         <span id="multiFrameBadge" class="multi-frame-badge" role="status" hidden></span>
-        <div class="drop-main">点击选图 或 直接把图片拖到这里</div>
-        <div class="drop-sub">支持透明 PNG / 白底 JPG / 动态 GIF / 2×2 四宫格</div>
+        <div class="drop-main">点击选择，或把图片和视频拖到这里</div>
+        <div class="drop-sub">支持 PNG / JPG / WebP / GIF / MP4 / WebM</div>
       </div>
       <div class="sample-row">
         <button type="button" class="mini-btn featured" onclick="loadSample('corgi')">🐕 像素柯基（4帧真动）</button>
@@ -526,30 +534,47 @@
       </div>
 
       <div class="sample-row">
+        <button type="button" class="mini-btn video-upload" id="btnVideoUpload">🎬 传MP4/WebM视频(抽12~16帧)</button>
+        <input type="file" id="fileVideo" accept="video/mp4,video/webm,video/quicktime" hidden>
+        <div class="chip-group" id="videoFrameCountChips" role="group" aria-label="视频抽帧数">
+          <button type="button" class="chip" data-frames="8" aria-pressed="false">8 帧</button>
+          <button type="button" class="chip active" data-frames="12" aria-pressed="true">12 帧(推荐)</button>
+          <button type="button" class="chip" data-frames="16" aria-pressed="false">16 帧(超丝滑)</button>
+        </div>
+      </div>
+      <div class="sample-row">
         <button type="button" class="mini-btn" id="btnGrid2x2">🎞️ 传2×2四宫格(自动切4帧)</button>
-        <button type="button" class="mini-btn" id="btnMultiFrames">📂 选多张连续帧(2~8张)</button>
+        <button type="button" class="mini-btn" id="btnMultiFrames">📂 选多张连续帧(2~16张)</button>
         <input type="file" id="fileGrid2x2" accept="image/png,image/jpeg,image/webp" hidden>
         <input type="file" id="fileMultiFrames" accept="image/png,image/jpeg,image/webp" multiple hidden>
       </div>
 
       <details class="expression-upload" open>
-        <summary>🎭 可选：上传多表情图（让点击/忙碌自动变脸！）</summary>
+        <summary>🎭 进阶：黄金 4 态独立小剧场（可给点击/加载/打字各传独立视频或动图！）</summary>
         <div class="expression-slots">
           <div class="expression-slot">
             <label class="expression-picker">
-              <input type="file" id="fileHappy" accept="image/png,image/jpeg,image/webp,image/gif">
-              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbHappy" alt="" hidden></span>
-              <span>兴奋态<br>点击 · 候选</span>
+              <input type="file" id="fileSlotLink" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm">
+              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbSlotLink" alt="" hidden></span>
+              <span>② 链接点击态<br>点击 · 候选</span>
             </label>
-            <button type="button" class="expression-clear" id="clearHappy" aria-label="清除兴奋态表情图" disabled>×</button>
+            <button type="button" class="expression-clear" id="clearSlotLink" aria-label="清除链接点击态素材" disabled>×</button>
           </div>
           <div class="expression-slot">
             <label class="expression-picker">
-              <input type="file" id="fileBusy" accept="image/png,image/jpeg,image/webp,image/gif">
-              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbBusy" alt="" hidden></span>
-              <span>忙碌态<br>等待 · 抱笔</span>
+              <input type="file" id="fileSlotBusy" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm">
+              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbSlotBusy" alt="" hidden></span>
+              <span>③ 忙碌加载态<br>等待 · 后台 · 不可用</span>
             </label>
-            <button type="button" class="expression-clear" id="clearBusy" aria-label="清除忙碌态表情图" disabled>×</button>
+            <button type="button" class="expression-clear" id="clearSlotBusy" aria-label="清除忙碌加载态素材" disabled>×</button>
+          </div>
+          <div class="expression-slot">
+            <label class="expression-picker">
+              <input type="file" id="fileSlotText" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm">
+              <span class="expression-thumb" aria-hidden="true">＋<img id="thumbSlotText" alt="" hidden></span>
+              <span>④ 打字/手写态<br>输入 · 手写</span>
+            </label>
+            <button type="button" class="expression-clear" id="clearSlotText" aria-label="清除打字/手写态素材" disabled>×</button>
           </div>
         </div>
       </details>
@@ -558,11 +583,15 @@
       <div class="section-title"><span class="step-num">2</span> 抠图与手账贴纸美化</div>
 
       <div class="toggle-row">
-        <span>✨ 智能一键去纯色/白底背景</span>
+        <span>✨ 智能去绿幕 / 纯色背景</span>
         <input type="checkbox" id="chkRemoveBg">
       </div>
-      <div class="ctrl" id="tolWrap" style="display:none;">
-        <label>去底容差（越大抠得越干净）<span class="val" id="valTol">36</span></label>
+      <div class="ctrl" id="tolWrap" hidden>
+        <div class="chip-group" id="bgModeChips" role="group" aria-label="抠像模式">
+          <button type="button" class="chip" data-bgmode="green" aria-pressed="false">🟢 绿幕去绿边（护白毛）</button>
+          <button type="button" class="chip active" data-bgmode="flood" aria-pressed="true">✨ 纯色/白底泛洪（护白毛）</button>
+        </div>
+        <label for="rngTol">去底容差（越大抠得越干净）<span class="val" id="valTol">36</span></label>
         <input type="range" id="rngTol" min="10" max="90" value="36">
       </div>
 
@@ -593,6 +622,12 @@
           <button class="chip" data-anim="float" aria-pressed="false">✨ 梦幻漂浮星光</button>
           <button class="chip" data-anim="static" aria-pressed="false">📌 纯静态省心</button>
         </div>
+      </div>
+
+      <div class="ctrl">
+        <label for="rngFps">动画速度（帧/秒）<span class="val" id="valFps">6 fps</span></label>
+        <input type="range" id="rngFps" min="4" max="15" value="6" aria-describedby="fpsHint">
+        <small class="fps-hint" id="fpsHint">4帧图推荐 5~6fps · 12帧视频推荐 10~14fps</small>
       </div>
 
       <div class="ctrl">
@@ -854,10 +889,11 @@ const PURE_HOTSPOTS = {
 };
 const HOTSPOT_STAR_STATES = new Set(['Arrow', 'Hand', 'AppStarting', 'Help', 'UpArrow']);
 const EXPRESSION_FOR_DEF = {
-  Hand: 'happy', UpArrow: 'happy',
-  Wait: 'busy', AppStarting: 'busy', No: 'busy', NWPen: 'busy',
+  Hand: 'link', UpArrow: 'link',
+  Wait: 'busy', AppStarting: 'busy', No: 'busy',
+  IBeam: 'text', NWPen: 'text',
 };
-const DEFAULT_SPRITE_SETTINGS = { removeBg: false, tol: 36, outline: true, pixelMode: false };
+const DEFAULT_SPRITE_SETTINGS = { removeBg: false, bgMode: 'flood', tol: 36, outline: true, pixelMode: false };
 
 const state = {
   rawFrames: [],
@@ -867,26 +903,35 @@ const state = {
   schemeNameTouched: false,
   theme: THEMES[0],
   anim: 'bounce',
+  fps: 6,
+  fpsTouched: false,
+  videoFrameCount: 12,
   size: 96,
   cursorStyle: 'pure',
   hotspotStar: true,
   scalePct: CURSOR_STYLES.pure.scale,
   scaleTouched: false,
-  extraRawImgs: { happy: null, busy: null },
-  extraSprites: { happy: null, busy: null },
+  extraRawFrames: { link: [], busy: [], text: [] },
+  extraProcessedFrames: { link: [], busy: [], text: [] },
+  extraBgTypes: { link: 'none', busy: 'none', text: 'none' },
+  mainRemoveBg: false,
+  bgModeManual: false,
   ...DEFAULT_SPRITE_SETTINGS,
   selectedKey: 'Arrow',
   frameIdx: 0,
 };
 
-const FRAME_COUNT = 8; // 默认特效周期，也是多帧导入上限
+const FRAME_COUNT = 8; // 默认特效周期
+const MAX_MULTI_FRAMES = 16;
 const GRID_FRAME_SOURCE = '2×2四宫格自动切帧';
 const DEFAULT_SCHEME_NAME = '我的专属萌宠指针';
 const CORGI_SCHEME_NAME = '像素小柯基动态指针';
 const MALTESE_SCHEME_NAME = '线条马尔济斯动态指针';
 const frameNameSorter = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
 const previewCanvases = {};
-const imageLoadVersions = { main: 0, happy: 0, busy: 0 };
+const expressionThumbs = {};
+const imageLoadVersions = { main: 0, link: 0, busy: 0, text: 0 };
+let previewTimer;
 
 function getEffectiveHotspot(def) {
   return (state.cursorStyle === 'pure' && PURE_HOTSPOTS[def.key]) || def.hot;
@@ -896,23 +941,34 @@ function getHotspotPixels(def, size) {
   return getEffectiveHotspot(def).map(frac => Math.max(0, Math.min(size - 1, Math.round(frac * size))));
 }
 
+function getFramesForDef(def) {
+  const extra = state.extraProcessedFrames[EXPRESSION_FOR_DEF[def.key]];
+  return extra?.length ? extra : state.processedFrames;
+}
+
 function getSpriteForDef(def, frameIdx = 0) {
-  const extra = state.extraSprites[EXPRESSION_FOR_DEF[def.key]];
-  if (extra) return extra;
-  const frames = state.processedFrames;
-  if (state.anim === 'static' || frames.length <= 1) return frames[0] || state.processedSprite;
-  return frames[frameIdx % frames.length];
+  const frames = getFramesForDef(def);
+  if (!frames.length) return state.processedSprite;
+  return frames[state.anim === 'static' ? 0 : frameIdx % frames.length];
+}
+
+function getFrameCountForSequence(frames) {
+  if (state.anim === 'static') return 1;
+  const count = frames.length;
+  if (count <= 2 || count === 4) return FRAME_COUNT;
+  return count === 3 ? 6 : count;
 }
 
 function getExportFrameCount() {
-  if (state.anim === 'static') return 1;
-  const sourceFrames = state.processedFrames.length;
-  if (sourceFrames <= 1 || FRAME_COUNT % sourceFrames === 0) return FRAME_COUNT;
-  return sourceFrames === 3 ? 6 : sourceFrames;
+  return getFrameCountForSequence(state.processedFrames);
+}
+
+function getExportFrameCountForDef(def) {
+  return getFrameCountForSequence(getFramesForDef(def));
 }
 
 function getAnimationJiffies() {
-  return state.processedFrames.length > 1 || (state.cursorStyle === 'pure' && state.anim === 'bounce') ? 7 : 8;
+  return Math.max(3, Math.min(20, Math.round(60 / state.fps)));
 }
 
 function getMultiFrameLabel() {
@@ -940,6 +996,29 @@ function selectCursor(def) {
     card.classList.toggle('selected', card.dataset.key === def.key);
   });
   updateSandboxCursor();
+}
+
+function getDefaultTolerance(mode) {
+  return mode === 'green' ? 56 : DEFAULT_SPRITE_SETTINGS.tol;
+}
+
+function syncBackgroundControls() {
+  document.getElementById('chkRemoveBg').checked = state.removeBg;
+  document.getElementById('tolWrap').hidden = !state.removeBg;
+  document.getElementById('rngTol').value = state.tol;
+  document.getElementById('valTol').textContent = state.tol;
+  document.querySelectorAll('#bgModeChips .chip').forEach(chip => {
+    const active = chip.dataset.bgmode === state.bgMode;
+    chip.classList.toggle('active', active);
+    chip.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setFps(fps) {
+  state.fps = fps;
+  document.getElementById('rngFps').value = fps;
+  document.getElementById('valFps').textContent = fps + ' fps';
+  startAnimLoop();
 }
 
 // ===================== 2. 初始化 UI =====================
@@ -1025,8 +1104,25 @@ function initUI() {
   // 控件绑定
   document.getElementById('chkRemoveBg').onchange = e => {
     state.removeBg = e.target.checked;
-    document.getElementById('tolWrap').style.display = state.removeBg ? 'block' : 'none';
+    if (state.removeBg) state.mainRemoveBg = true;
+    syncBackgroundControls();
     rebuildAllSprites();
+  };
+  document.querySelectorAll('#bgModeChips .chip').forEach(chip => {
+    chip.onclick = () => {
+      state.bgModeManual = true;
+      state.mainRemoveBg = true;
+      if (state.bgMode !== chip.dataset.bgmode) {
+        state.bgMode = chip.dataset.bgmode;
+        state.tol = getDefaultTolerance(state.bgMode);
+      }
+      syncBackgroundControls();
+      rebuildAllSprites();
+    };
+  });
+  document.getElementById('rngFps').oninput = e => {
+    state.fpsTouched = true;
+    setFps(Number(e.target.value));
   };
   document.getElementById('rngTol').oninput = e => {
     state.tol = parseInt(e.target.value, 10);
@@ -1062,6 +1158,24 @@ function initUI() {
     if (fi.files[0]) handleFile(fi.files[0]);
     fi.value = '';
   };
+  const videoInput = document.getElementById('fileVideo');
+  document.getElementById('btnVideoUpload').onclick = () => videoInput.click();
+  videoInput.onchange = () => {
+    const file = videoInput.files[0];
+    videoInput.value = '';
+    if (file) handleFile(file);
+  };
+  const frameCountChips = document.querySelectorAll('#videoFrameCountChips .chip');
+  frameCountChips.forEach(chip => {
+    chip.onclick = () => {
+      state.videoFrameCount = Number(chip.dataset.frames);
+      frameCountChips.forEach(option => {
+        const active = option === chip;
+        option.classList.toggle('active', active);
+        option.setAttribute('aria-pressed', String(active));
+      });
+    };
+  });
   const gridInput = document.getElementById('fileGrid2x2');
   const multiInput = document.getElementById('fileMultiFrames');
   document.getElementById('btnGrid2x2').onclick = () => gridInput.click();
@@ -1078,10 +1192,12 @@ function initUI() {
   };
   document.getElementById('schemeName').addEventListener('input', () => { state.schemeNameTouched = true; });
 
-  bindExpressionUpload('happy', document.getElementById('fileHappy'),
-    document.getElementById('thumbHappy'), document.getElementById('clearHappy'));
-  bindExpressionUpload('busy', document.getElementById('fileBusy'),
-    document.getElementById('thumbBusy'), document.getElementById('clearBusy'));
+  bindExpressionUpload('link', document.getElementById('fileSlotLink'),
+    document.getElementById('thumbSlotLink'), document.getElementById('clearSlotLink'));
+  bindExpressionUpload('busy', document.getElementById('fileSlotBusy'),
+    document.getElementById('thumbSlotBusy'), document.getElementById('clearSlotBusy'));
+  bindExpressionUpload('text', document.getElementById('fileSlotText'),
+    document.getElementById('thumbSlotText'), document.getElementById('clearSlotText'));
 
   document.getElementById('btnExport').onclick = () => {
     if (isUnlocked()) {
@@ -1130,20 +1246,6 @@ async function readImageFile(file) {
   }
 }
 
-async function loadImageFile(file, slot, onLoad, onError = () => {}) {
-  const version = ++imageLoadVersions[slot];
-  let img;
-  try {
-    img = await readImageFile(file);
-  } catch (error) {
-    if (version !== imageLoadVersions[slot]) return;
-    onError();
-    setStatus(error.message);
-    return;
-  }
-  if (version === imageLoadVersions[slot]) onLoad(img);
-}
-
 function setPixelMode(enabled) {
   state.pixelMode = enabled;
   document.getElementById('chkPixel').checked = enabled;
@@ -1152,15 +1254,23 @@ function setPixelMode(enabled) {
 }
 
 function setMainFrames(frames, {
-  source = '', removeBg = false, pixelMode = state.pixelMode,
-  outline = state.outline, schemeName = DEFAULT_SCHEME_NAME,
+  source = '', backgroundType = 'none', pixelMode = state.pixelMode,
+  outline = state.outline, schemeName = DEFAULT_SCHEME_NAME, fps = 8, preserveFps = false,
 } = {}) {
   state.rawFrames = frames;
   state.multiFrameSource = source;
   state.frameIdx = 0;
-  state.removeBg = removeBg;
-  document.getElementById('chkRemoveBg').checked = removeBg;
-  document.getElementById('tolWrap').style.display = removeBg ? 'block' : 'none';
+  state.mainRemoveBg = backgroundType !== 'none';
+  const autoMode = state.mainRemoveBg ? backgroundType : Object.values(state.extraBgTypes).find(type => type !== 'none');
+  state.removeBg = Boolean(autoMode);
+  state.bgModeManual = false;
+  state.bgMode = autoMode || DEFAULT_SPRITE_SETTINGS.bgMode;
+  state.tol = getDefaultTolerance(state.bgMode);
+  syncBackgroundControls();
+  if (!preserveFps || !state.fpsTouched) {
+    state.fpsTouched = false;
+    setFps(fps);
+  }
   setPixelMode(pixelMode);
   state.outline = outline;
   document.getElementById('chkOutline').checked = outline;
@@ -1172,20 +1282,20 @@ function setMainFrames(frames, {
   rebuildAllSprites();
 }
 
-async function decodeGifFrames(file, version) {
+async function decodeGifFrames(file, isCurrent) {
   let decoder;
   try {
     const data = await file.arrayBuffer();
-    if (version !== imageLoadVersions.main) return [];
+    if (!isCurrent()) return [];
     decoder = new ImageDecoder({ data, type: 'image/gif' });
     await decoder.tracks.ready;
     const frameCount = decoder.tracks.selectedTrack?.frameCount ?? 0;
     if (frameCount <= 1) return [];
 
-    const sampleCount = Math.min(frameCount, FRAME_COUNT);
+    const sampleCount = Math.min(frameCount, MAX_MULTI_FRAMES);
     const frames = [];
     for (let i = 0; i < sampleCount; i++) {
-      if (version !== imageLoadVersions.main) return [];
+      if (!isCurrent()) return [];
       // 按整个循环的比例均匀取样，保留首帧作为缩略图及去底参考。
       const frameIndex = Math.floor(i * frameCount / sampleCount);
       const { image } = await decoder.decode({ frameIndex });
@@ -1208,24 +1318,106 @@ async function decodeGifFrames(file, version) {
   }
 }
 
-async function handleFile(file) {
-  if (typeof ImageDecoder !== 'undefined' && (file.type === 'image/gif' || /\.gif$/i.test(file.name))) {
-    const version = ++imageLoadVersions.main;
-    const frames = await decodeGifFrames(file, version);
-    if (version !== imageLoadVersions.main) return;
-    if (frames.length > 1) {
-      setMainFrames(frames, { source: 'GIF 动态图解帧', removeBg: hasSolidOpaqueCorners(frames[0]) });
-      setStatus('🎞️ 已自动解析 GIF 动图，提取 ' + frames.length + ' 帧真逐帧动画 ✨');
-      return;
-    }
-  }
+function isVideoFile(file) {
+  return ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+}
 
-  return loadImageFile(file, 'main', img => {
-    const needBg = detectOpaqueCorner(img);
-    setMainFrames([img], { removeBg: needBg });
-    setStatus('已载入「' + file.name + '」(' + img.width + 'x' + img.height + ')'
-      + (needBg ? '，已自动开启智能去底 ✨' : ''));
+function isGifFile(file) {
+  return file.type === 'image/gif' || /\.gif$/i.test(file.name);
+}
+
+function waitForVideoEvent(video, event, start, message) {
+  return new Promise((resolve, reject) => {
+    const onReady = () => finish();
+    const onError = () => finish(new Error(message));
+    const timer = setTimeout(onError, 10000);
+    function finish(error) {
+      clearTimeout(timer);
+      video.removeEventListener(event, onReady);
+      video.removeEventListener('error', onError);
+      if (error) reject(error);
+      else resolve();
+    }
+    video.addEventListener(event, onReady);
+    video.addEventListener('error', onError);
+    try {
+      start();
+    } catch {
+      onError();
+    }
   });
+}
+
+async function extractFramesFromVideoFile(file, targetCount, isCurrent = () => true) {
+  targetCount = Math.max(1, Math.min(MAX_MULTI_FRAMES, Math.trunc(targetCount) || 12));
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  const objUrl = URL.createObjectURL(file);
+  try {
+    await waitForVideoEvent(video, 'loadedmetadata', () => { video.src = objUrl; },
+      '无法读取视频，请尝试浏览器支持的 MP4 或 WebM 编码。');
+    if (!video.videoWidth || !video.videoHeight) throw new Error('这个文件没有可用的视频画面。');
+
+    const clipDur = Math.min(Math.max(video.duration || 2, 0.2), 5.0);
+    const [w, h] = getSpriteFrameSize(video.videoWidth, video.videoHeight);
+    const frames = [];
+    for (let i = 0; i < targetCount; i++) {
+      if (!isCurrent()) return [];
+      const t = targetCount === 1 ? 0 : 0.02 + (clipDur - 0.04) * (i / targetCount);
+      // 极短视频仍按循环采样，实际 seek 保持在可解码范围。
+      const time = Number.isFinite(video.duration) && video.duration > 0
+        ? Math.min(t, Math.max(0, video.duration - 0.001)) : t;
+      const errorMessage = '视频抽帧失败或超时，请尝试重新编码为 MP4 或 WebM。';
+      if (Math.abs(video.currentTime - time) > 0.0001) {
+        await waitForVideoEvent(video, 'seeked', () => { video.currentTime = time; }, errorMessage);
+      } else if (video.readyState < 2) {
+        await waitForVideoEvent(video, 'loadeddata', () => {}, errorMessage);
+      }
+      if (!isCurrent()) return [];
+      const frame = document.createElement('canvas');
+      frame.width = w;
+      frame.height = h;
+      frame.getContext('2d').drawImage(video, 0, 0, w, h);
+      frames.push(frame);
+    }
+    return frames;
+  } finally {
+    URL.revokeObjectURL(objUrl);
+    video.removeAttribute('src');
+    video.load();
+  }
+}
+
+async function loadMediaToRawFrames(file, isCurrent = () => true) {
+  if (isVideoFile(file)) return extractFramesFromVideoFile(file, state.videoFrameCount, isCurrent);
+  if (isGifFile(file) && typeof ImageDecoder !== 'undefined') {
+    const frames = await decodeGifFrames(file, isCurrent);
+    if (frames.length || !isCurrent()) return frames;
+  }
+  return [await readImageFile(file)];
+}
+
+async function handleFile(file) {
+  const version = ++imageLoadVersions.main;
+  const isCurrent = () => version === imageLoadVersions.main;
+  const video = isVideoFile(file);
+  if (video) setStatus('🎬 正在本地抽取 ' + state.videoFrameCount + ' 帧视频画面…');
+  try {
+    const frames = await loadMediaToRawFrames(file, isCurrent);
+    if (!isCurrent()) return;
+    const backgroundType = detectBackgroundType(frames[0]);
+    const source = video ? '视频抽帧' : frames.length > 1 ? 'GIF 动态图解帧' : '';
+    setMainFrames(frames, { source, backgroundType, fps: video ? 12 : 8 });
+    let frameLabel = '';
+    if (frames.length > 1) frameLabel = '，提取 ' + frames.length + ' 帧';
+    else if (isGifFile(file)) frameLabel = '，已按首帧载入 GIF';
+    const backgroundLabel = { green: '，已开启绿幕去绿边', flood: '，已开启纯色去底', none: '' };
+    setStatus('已载入「' + file.name + '」' + frameLabel + backgroundLabel[backgroundType]);
+  } catch (error) {
+    if (isCurrent()) setStatus(error.message || '无法载入此素材。');
+  }
 }
 
 function sliceGrid2x2(img) {
@@ -1249,18 +1441,17 @@ function sliceGrid2x2(img) {
   });
 }
 
-function handleGridFile(file) {
-  loadImageFile(file, 'main', img => {
-    let frames;
-    try {
-      frames = sliceGrid2x2(img);
-    } catch (error) {
-      setStatus(error.message);
-      return;
-    }
-    setMainFrames(frames, { source: GRID_FRAME_SOURCE, removeBg: hasSolidOpaqueCorners(frames[0]) });
+async function handleGridFile(file) {
+  const version = ++imageLoadVersions.main;
+  try {
+    const img = await readImageFile(file);
+    if (version !== imageLoadVersions.main) return;
+    const frames = sliceGrid2x2(img);
+    setMainFrames(frames, { source: GRID_FRAME_SOURCE, backgroundType: detectBackgroundType(frames[0]) });
     setStatus('🎞️ 已将「' + file.name + '」自动切分为 4 帧真逐帧动画 ✨');
-  });
+  } catch (error) {
+    if (version === imageLoadVersions.main) setStatus(error.message);
+  }
 }
 
 async function handleMultiFiles(files) {
@@ -1270,61 +1461,61 @@ async function handleMultiFiles(files) {
     return;
   }
 
-  const ordered = files.slice().sort((a, b) => frameNameSorter.compare(a.name, b.name)).slice(0, FRAME_COUNT);
-  let frames;
+  const ordered = files.slice().sort((a, b) => frameNameSorter.compare(a.name, b.name)).slice(0, MAX_MULTI_FRAMES);
   try {
-    frames = await Promise.all(ordered.map(readImageFile));
+    const frames = await Promise.all(ordered.map(readImageFile));
+    if (version !== imageLoadVersions.main) return;
+    const backgroundType = frames.map(detectBackgroundType).find(type => type !== 'none') || 'none';
+    setMainFrames(frames, { source: '多图序列(' + frames.length + '帧)', backgroundType });
+    const limit = files.length > MAX_MULTI_FRAMES ? '（取前 ' + MAX_MULTI_FRAMES + ' 张）' : '';
+    setStatus('🎞️ 已按文件名载入 ' + frames.length + ' 帧真逐帧动画' + limit + ' ✨');
   } catch (error) {
     if (version === imageLoadVersions.main) setStatus(error.message);
-    return;
   }
-  if (version !== imageLoadVersions.main) return;
-
-  setMainFrames(frames, {
-    source: '多图序列(' + frames.length + '帧)',
-    removeBg: frames.some(hasSolidOpaqueCorners),
-  });
-  const limit = files.length > FRAME_COUNT ? '（已按文件名排序并取前 8 张）' : '';
-  setStatus('🎞️ 已按文件名载入 ' + frames.length + ' 帧真逐帧动画' + limit + ' ✨');
 }
 
 function bindExpressionUpload(slot, input, thumb, clear) {
-  input.onchange = () => {
+  expressionThumbs[slot] = thumb;
+  input.onchange = async () => {
     const file = input.files[0];
     input.value = '';
     if (!file) return;
+    const version = ++imageLoadVersions[slot];
+    const isCurrent = () => version === imageLoadVersions[slot];
     clear.disabled = false;
-    loadImageFile(file, slot, img => {
-      state.extraRawImgs[slot] = img;
-      state.extraSprites[slot] = processImageToSprite(img, state);
-      thumb.src = state.extraSprites[slot].toDataURL('image/png');
-      thumb.hidden = false;
-      refreshPreviews();
-    }, () => { clear.disabled = !state.extraRawImgs[slot]; });
+    if (isVideoFile(file)) setStatus('🎬 正在本地抽取「' + file.name + '」的动作帧…');
+    try {
+      const frames = await loadMediaToRawFrames(file, isCurrent);
+      if (!isCurrent()) return;
+      const backgroundType = detectBackgroundType(frames[0]);
+      state.extraRawFrames[slot] = frames;
+      state.extraBgTypes[slot] = backgroundType;
+      if (backgroundType !== 'none' && !state.removeBg) {
+        state.removeBg = true;
+        state.bgMode = backgroundType;
+        state.bgModeManual = false;
+        state.tol = getDefaultTolerance(backgroundType);
+        syncBackgroundControls();
+      }
+      rebuildAllSprites();
+      const frameLabel = frames.length === 1 && isGifFile(file) ? 'GIF 首帧' : frames.length + ' 帧';
+      setStatus('已载入独立动作「' + file.name + '」 · ' + frameLabel);
+    } catch (error) {
+      if (!isCurrent()) return;
+      clear.disabled = !state.extraRawFrames[slot].length;
+      setStatus(error.message || '无法载入此动作素材。');
+    }
   };
 
   clear.onclick = () => {
     imageLoadVersions[slot]++;
     input.value = '';
-    state.extraRawImgs[slot] = null;
-    state.extraSprites[slot] = null;
-    thumb.hidden = true;
-    thumb.removeAttribute('src');
+    state.extraRawFrames[slot] = [];
+    state.extraBgTypes[slot] = 'none';
     clear.disabled = true;
-    refreshPreviews();
+    rebuildAllSprites();
+    setStatus('已清除独立动作，相关状态使用主素材。');
   };
-}
-
-function detectOpaqueCorner(img) {
-  const c = document.createElement('canvas');
-  c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0, 16, 16);
-  const d = ctx.getImageData(0, 0, 16, 16).data;
-  const corners = [0, 15, 15 * 16, 15 * 16 + 15];
-  let opaqueCount = 0;
-  corners.forEach(idx => { if (d[idx * 4 + 3] > 240) opaqueCount++; });
-  return opaqueCount >= 3;
 }
 
 // ===================== 3. 内置示例贴纸 =====================
@@ -1352,13 +1543,16 @@ const MULTI_SAMPLE_OPTIONS = {
   corgi: {
     source: '内置4帧像素柯基',
     pixelMode: true,
+    fps: 6,
+    preserveFps: true,
     schemeName: CORGI_SCHEME_NAME,
     status: '🎞️ 已载入像素小柯基 · 4 帧真逐帧动画',
   },
   maltese: {
     source: '内置4帧线条马尔济斯',
     pixelMode: false,
-    removeBg: false,
+    fps: 6,
+    preserveFps: true,
     outline: true,
     schemeName: MALTESE_SCHEME_NAME,
     status: '已载入内置 4 帧真动态「线条马尔济斯小白团」✨',
@@ -1488,47 +1682,115 @@ function getCornerOffsets(width, height) {
   return [0, width - 1, (height - 1) * width, width * height - 1].map(idx => idx * 4);
 }
 
-function hasSolidOpaqueCorners(img) {
-  const w = img.naturalWidth || img.width;
-  const h = img.naturalHeight || img.height;
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 1;
-  const ctx = c.getContext('2d');
-  [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].forEach(([x, y], i) => {
-    ctx.drawImage(img, x, y, 1, 1, i, 0, 1, 1);
-  });
-  const d = ctx.getImageData(0, 0, 4, 1).data;
-  return [0, 4, 8, 12].every(p => d[p + 3] > 240
-    && Math.hypot(d[p] - d[0], d[p + 1] - d[1], d[p + 2] - d[2]) <= DEFAULT_SPRITE_SETTINGS.tol);
+function getOpaqueCornerColors(data, offsets) {
+  return offsets.filter(p => data[p + 3] >= 240).map(p => [data[p], data[p + 1], data[p + 2]]);
 }
 
-function clearCornerBackground(d, w, h, tol) {
-  const vis = new Uint8Array(w * h);
-  // 取左上角作为主背景色参考
-  const br = d[0], bg = d[1], bb = d[2];
-  const q = [];
-  for (let x = 0; x < w; x++) { q.push(x); q.push((h - 1) * w + x); }
-  for (let y = 0; y < h; y++) { q.push(y * w); q.push(y * w + (w - 1)); }
+function colorDistanceSquared(r, g, b, [refR, refG, refB]) {
+  return (r - refR) ** 2 + (g - refG) ** 2 + (b - refB) ** 2;
+}
 
-  while (q.length) {
-    const idx = q.pop();
-    if (vis[idx]) continue;
-    vis[idx] = 1;
-    const p = idx * 4;
-    if (d[p + 3] < 12) continue;
-    const dist = Math.hypot(d[p] - br, d[p + 1] - bg, d[p + 2] - bb);
-    if (dist <= tol) {
-      d[p + 3] = 0;
-      const x = idx % w, y = (idx - x) / w;
-      if (x > 0) q.push(idx - 1);
-      if (x < w - 1) q.push(idx + 1);
-      if (y > 0) q.push(idx - w);
-      if (y < h - 1) q.push(idx + w);
-    } else if (dist <= tol + 16) {
-      // 边缘柔和抗锯齿过渡
-      d[p + 3] = Math.round(d[p + 3] * ((dist - tol) / 16));
+function getMatchingCornerColors(colors, tol) {
+  let best = [];
+  for (const [r, g, b] of colors) {
+    const group = colors.filter(ref => colorDistanceSquared(r, g, b, ref) <= tol ** 2);
+    if (group.length > best.length) best = group;
+  }
+  return best;
+}
+
+function isGreenScreenColor([r, g, b]) {
+  return g >= 135 && g - Math.max(r, b) >= 42;
+}
+
+function detectBackgroundType(imgOrCanvas) {
+  const w = imgOrCanvas.naturalWidth || imgOrCanvas.width;
+  const h = imgOrCanvas.naturalHeight || imgOrCanvas.height;
+  const corners = document.createElement('canvas');
+  corners.width = 4;
+  corners.height = 1;
+  const ctx = corners.getContext('2d');
+  [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].forEach(([x, y], i) => {
+    ctx.drawImage(imgOrCanvas, x, y, 1, 1, i, 0, 1, 1);
+  });
+  const colors = getOpaqueCornerColors(ctx.getImageData(0, 0, 4, 1).data, [0, 4, 8, 12]);
+  if (colors.filter(isGreenScreenColor).length >= 3) return 'green';
+  return getMatchingCornerColors(colors, DEFAULT_SPRITE_SETTINGS.tol).length >= 3 ? 'flood' : 'none';
+}
+
+function visitAdjacentPixels(index, w, h, visit) {
+  const x = index % w;
+  if (x > 0) visit(index - 1);
+  if (x < w - 1) visit(index + 1);
+  if (index >= w) visit(index - w);
+  if (index < (h - 1) * w) visit(index + w);
+}
+
+function clearCornerBackground(data, w, h, tol, mode) {
+  const corners = getOpaqueCornerColors(data, getCornerOffsets(w, h));
+  const green = mode === 'green';
+  const references = green ? corners.filter(isGreenScreenColor) : getMatchingCornerColors(corners, Math.min(tol, 36));
+  const paleRefs = references.map(color => Math.min(...color) >= 240 && Math.max(...color) - Math.min(...color) <= 5);
+  const minGreen = Math.max(18, 80 - tol);
+  const tolSquared = tol ** 2;
+
+  function matchesBackground(r, g, b) {
+    if (green) {
+      const excess = g - Math.max(r, b);
+      return g > 90 && (excess > minGreen
+        || (excess > 0 && references.some(ref => colorDistanceSquared(r, g, b, ref) <= tolSquared)));
     }
+    return references.some((ref, i) => {
+      const distance = colorDistanceSquared(r, g, b, ref);
+      if (!paleRefs[i]) return distance <= tolSquared;
+      // 压紧近白底的亮度和色偏范围，暖白毛即使连着背景也能保留。
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      const refChroma = Math.max(...ref) - Math.min(...ref);
+      return chroma <= Math.max(3, refChroma + 1) && distance <= Math.min(tol, 12) ** 2;
+    });
+  }
+
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let tail = 0;
+  function visitBackground(index) {
+    if (visited[index]) return;
+    visited[index] = 1;
+    const p = index * 4;
+    if (data[p + 3] > 20 && !matchesBackground(data[p], data[p + 1], data[p + 2])) return;
+    data[p + 3] = 0;
+    visited[index] = 2;
+    queue[tail++] = index;
+  }
+
+  for (let x = 0; x < w; x++) {
+    visitBackground(x);
+    visitBackground((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    visitBackground(y * w);
+    visitBackground(y * w + w - 1);
+  }
+  for (let i = 0; i < tail; i++) visitAdjacentPixels(queue[i], w, h, visitBackground);
+  if (!green) return;
+
+  // 由外部连通背景再扩两圈，处理轮廓溢色，角色内部的绿饰和透明孔洞保持原样。
+  function visitFringe(index) {
+    if (visited[index] >= 2) return;
+    visited[index] = 3;
+    queue[tail++] = index;
+    const p = index * 4;
+    const excess = data[p + 1] - Math.max(data[p], data[p + 2]);
+    if (data[p + 3] && excess > 0) {
+      data[p + 1] = Math.round((data[p] + data[p + 2]) * 0.5);
+      data[p + 3] = Math.round(data[p + 3] * Math.max(0.35, 1 - excess / 80));
+    }
+  }
+  let start = 0;
+  for (let ring = 0; ring < 2; ring++) {
+    const end = tail;
+    for (let i = start; i < end; i++) visitAdjacentPixels(queue[i], w, h, visitFringe);
+    start = end;
   }
 }
 
@@ -1536,7 +1798,7 @@ function getContentBounds(data, w, h) {
   let minX = w, minY = h, maxX = 0, maxY = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] <= 20) continue;
+      if (!data[(y * w + x) * 4 + 3]) continue;
       minX = Math.min(minX, x);
       maxX = Math.max(maxX, x);
       minY = Math.min(minY, y);
@@ -1546,7 +1808,7 @@ function getContentBounds(data, w, h) {
   return minX === w ? null : { minX, minY, width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
-function prepareSpriteFrame(rawImg, { removeBg, tol, pixelMode }, preserveTransparency) {
+function prepareSpriteFrame(rawImg, { removeBg, bgMode, tol, pixelMode }) {
   const inputWidth = rawImg.naturalWidth || rawImg.width;
   const inputHeight = rawImg.naturalHeight || rawImg.height;
   const [w, h] = getSpriteFrameSize(inputWidth, inputHeight);
@@ -1559,11 +1821,11 @@ function prepareSpriteFrame(rawImg, { removeBg, tol, pixelMode }, preserveTransp
   const imgData = ctx.getImageData(0, 0, w, h);
   const transparent = getCornerOffsets(w, h).filter(p => imgData.data[p + 3] <= 20).length >= 3;
 
-  if (removeBg && !(preserveTransparency && transparent)) {
-    clearCornerBackground(imgData.data, w, h, tol);
+  if (removeBg && (bgMode === 'green' || !transparent)) {
+    clearCornerBackground(imgData.data, w, h, tol, bgMode);
     ctx.putImageData(imgData, 0, 0);
   }
-  return { canvas, bounds: getContentBounds(imgData.data, w, h), inputWidth, inputHeight, transparent };
+  return { canvas, bounds: getContentBounds(imgData.data, w, h), inputWidth, inputHeight };
 }
 
 function getSpritePadding(width, height, outline) {
@@ -1605,7 +1867,7 @@ function drawSprite(canvas, bounds, width, height, x, y, pad, { outline, pixelMo
 
 function processImageToSprite(rawImg, options = DEFAULT_SPRITE_SETTINGS) {
   if (!rawImg) return null;
-  const { canvas, bounds } = prepareSpriteFrame(rawImg, options, false);
+  const { canvas, bounds } = prepareSpriteFrame(rawImg, options);
   const crop = bounds || { minX: 0, minY: 0, width: canvas.width, height: canvas.height };
   const pad = getSpritePadding(crop.width, crop.height, options.outline);
   return drawSprite(canvas, crop, crop.width, crop.height, pad, pad, pad, options);
@@ -1614,12 +1876,11 @@ function processImageToSprite(rawImg, options = DEFAULT_SPRITE_SETTINGS) {
 function processFramesToSprites(rawFrames, options = DEFAULT_SPRITE_SETTINGS) {
   if (rawFrames.length <= 1) return rawFrames.map(frame => processImageToSprite(frame, options));
 
-  const frames = rawFrames.map(frame => prepareSpriteFrame(frame, options, true));
+  const frames = rawFrames.map(frame => prepareSpriteFrame(frame, options));
   const [first] = frames;
   const boxes = frames.map(frame => frame.bounds).filter(Boolean);
-  const hasSharedCoordinates = options.multiFrameSource !== GRID_FRAME_SOURCE && boxes.length > 0
-    && frames.every(frame => frame.transparent
-      && frame.inputWidth === first.inputWidth && frame.inputHeight === first.inputHeight);
+  const hasSharedCoordinates = boxes.length > 0
+    && frames.every(frame => frame.inputWidth === first.inputWidth && frame.inputHeight === first.inputHeight);
   const originX = hasSharedCoordinates ? Math.min(...boxes.map(box => box.minX)) : 0;
   const originY = hasSharedCoordinates ? Math.min(...boxes.map(box => box.minY)) : 0;
   const width = boxes.length
@@ -1632,7 +1893,7 @@ function processFramesToSprites(rawFrames, options = DEFAULT_SPRITE_SETTINGS) {
 
   return frames.map(({ canvas, bounds }) => {
     if (!bounds) return drawSprite(canvas, null, width, height, 0, 0, pad, options);
-    // 共享坐标的透明原画保留腾空位置，独立裁片统一水平居中、脚底对齐。
+    // 同尺寸帧保留原始位置，异尺寸帧统一水平居中、脚底对齐。
     const x = hasSharedCoordinates ? bounds.minX - originX : Math.round((width - bounds.width) / 2);
     const y = hasSharedCoordinates ? bounds.minY - originY : height - bounds.height;
     return drawSprite(canvas, bounds, width, height, x + pad, y + pad, pad, options);
@@ -1640,7 +1901,9 @@ function processFramesToSprites(rawFrames, options = DEFAULT_SPRITE_SETTINGS) {
 }
 
 function rebuildAllSprites() {
-  state.processedFrames = processFramesToSprites(state.rawFrames, state);
+  state.processedFrames = processFramesToSprites(state.rawFrames, {
+    ...state, removeBg: state.removeBg && state.mainRemoveBg,
+  });
   state.processedSprite = state.processedFrames[0] || null;
   if (state.processedSprite) {
     document.getElementById('thumbImg').src = state.processedSprite.toDataURL('image/png');
@@ -1649,13 +1912,17 @@ function rebuildAllSprites() {
   badge.hidden = state.processedFrames.length <= 1;
   badge.textContent = badge.hidden ? '' : '🎞️ 真逐帧动画 · ' + state.processedFrames.length + ' 帧循环';
   badge.title = state.multiFrameSource;
-  state.extraSprites.happy = processImageToSprite(state.extraRawImgs.happy, state);
-  state.extraSprites.busy = processImageToSprite(state.extraRawImgs.busy, state);
-  if (state.extraSprites.happy) {
-    document.getElementById('thumbHappy').src = state.extraSprites.happy.toDataURL('image/png');
-  }
-  if (state.extraSprites.busy) {
-    document.getElementById('thumbBusy').src = state.extraSprites.busy.toDataURL('image/png');
+  for (const [slot, rawFrames] of Object.entries(state.extraRawFrames)) {
+    const detectedMode = state.extraBgTypes[slot];
+    const bgMode = state.bgModeManual || detectedMode === 'none' ? state.bgMode : detectedMode;
+    const removeBg = state.removeBg && (state.bgModeManual || detectedMode !== 'none');
+    const tol = state.tol === getDefaultTolerance(state.bgMode) ? getDefaultTolerance(bgMode) : state.tol;
+    const sprites = processFramesToSprites(rawFrames, { ...state, bgMode, removeBg, tol });
+    state.extraProcessedFrames[slot] = sprites;
+    const thumb = expressionThumbs[slot];
+    thumb.hidden = !sprites.length;
+    if (sprites.length) thumb.src = sprites[0].toDataURL('image/png');
+    else thumb.removeAttribute('src');
   }
   refreshPreviews();
 }
@@ -2017,14 +2284,13 @@ function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme, isMultiFram
   ctx.restore();
 }
 
-function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
+function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCountForDef(def)) {
   const S = canvas.width;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, S, S);
   const spr = getSpriteForDef(def, frameIdx);
   if (!spr) return;
-  const usesExtraSingleExpr = Boolean(state.extraSprites[EXPRESSION_FOR_DEF[def.key]]);
-  const isMultiFrame = state.processedFrames.length > 1 && !usesExtraSingleExpr;
+  const isMultiFrame = getFramesForDef(def).length > 1;
 
   const isStatic = state.anim === 'static';
   const effectIdx = frameIdx % totalFrames;
@@ -2155,36 +2421,37 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames) {
 const sandboxCanvas = document.createElement('canvas');
 sandboxCanvas.width = 64; sandboxCanvas.height = 64;
 
-function updateSandboxCursor(totalFrames = getExportFrameCount()) {
+function updateSandboxCursor() {
   const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
   document.getElementById('sandboxTip').textContent =
     `${CURSOR_STYLES[state.cursorStyle].name} · 当前体验：${def.cn}（${def.en}）`;
   if (!state.processedSprite) return;
-  renderCursorFrame(sandboxCanvas, def, state.frameIdx, totalFrames);
+  renderCursorFrame(sandboxCanvas, def, state.frameIdx);
   const url = sandboxCanvas.toDataURL('image/png');
   const [hx, hy] = getHotspotPixels(def, sandboxCanvas.width);
   document.getElementById('sandboxStage').style.cursor = `url(${url}) ${hx} ${hy}, auto`;
 }
 
-function refreshPreviews(totalFrames = getExportFrameCount()) {
+function refreshPreviews() {
   if (state.processedSprite) {
     CURSOR_DEFS.forEach(def => {
-      renderCursorFrame(previewCanvases[def.key], def, state.frameIdx, totalFrames);
+      renderCursorFrame(previewCanvases[def.key], def, state.frameIdx);
     });
   }
-  updateSandboxCursor(totalFrames);
+  updateSandboxCursor();
 }
 
 function startAnimLoop() {
+  clearTimeout(previewTimer);
+  const delay = 1000 / state.fps;
   function tick() {
-    if (state.processedSprite && state.anim !== 'static') {
-      const totalFrames = getExportFrameCount();
-      state.frameIdx = (state.frameIdx + 1) % totalFrames;
-      refreshPreviews(totalFrames);
+    previewTimer = setTimeout(tick, delay);
+    if (!document.hidden && state.processedSprite && state.anim !== 'static') {
+      state.frameIdx++;
+      refreshPreviews();
     }
-    setTimeout(tick, getAnimationJiffies() * 1000 / 60);
   }
-  setTimeout(tick, getAnimationJiffies() * 1000 / 60);
+  previewTimer = setTimeout(tick, delay);
 }
 
 // ===================== 6. 标准 Windows 高清 PNG-in-CUR 与 RIFF .ANI 二进制编码器 =====================
@@ -2365,7 +2632,6 @@ async function exportCursorPackZip() {
   try {
     const S = state.size;
     const isStatic = (state.anim === 'static');
-    const totalFrames = getExportFrameCount();
     const ext = isStatic ? 'cur' : 'ani';
     const jifRate = getAnimationJiffies();
     const rawName = (document.getElementById('schemeName').value || '我的专属萌宠指针').trim().replace(/[\\/:*?"<>|]/g, '_');
@@ -2376,6 +2642,7 @@ async function exportCursorPackZip() {
     const zipFiles = [];
 
     for (const def of CURSOR_DEFS) {
+      const totalFrames = getExportFrameCountForDef(def);
       const [hotX, hotY] = getHotspotPixels(def, S);
 
       if (isStatic) {
@@ -2429,11 +2696,13 @@ async function exportCursorPackZip() {
       'pause',
     ].join('\r\n');
 
-    const expressionLabels = [];
-    if (state.extraSprites.happy) expressionLabels.push('兴奋态（链接点击、候选选择）');
-    if (state.extraSprites.busy) expressionLabels.push('忙碌态（等待、后台运行、不可用、手写笔迹）');
+    const expressionNames = { link: '链接点击', busy: '忙碌加载', text: '打字/手写' };
+    const expressionLabels = Object.entries(state.extraProcessedFrames)
+      .filter(([, frames]) => frames.length)
+      .map(([slot, frames]) => expressionNames[slot] + ' ' + getFrameCountForSequence(frames) + ' 帧');
     const multiFrameLabel = getMultiFrameLabel();
-    const cursorFormat = isStatic ? '1帧静态高清 .cur' : `${totalFrames}帧${multiFrameLabel ? '真逐帧' : '丝滑'}动态 .ani`;
+    const cursorFormat = isStatic ? '1帧静态高清 .cur'
+      : '主序列 ' + getExportFrameCount() + ' 帧动态 .ani · ' + state.fps + ' fps';
     const readmeTxt = [
       `【${rawName}】Windows 高清鼠标指针使用说明`,
       '========================================',
@@ -2441,7 +2710,7 @@ async function exportCursorPackZip() {
       `清晰度：${S}x${S}px（${cursorFormat}）`,
       '',
       `模式：${CURSOR_STYLES[state.cursorStyle].name}版`,
-      `多表情：${expressionLabels.length ? expressionLabels.join("、") : "全部状态使用主图"}`,
+      `独立动作：${expressionLabels.length ? expressionLabels.join("、") : "全部状态使用主素材"}`,
       '',
       '⚡ 2 步极速安装：',
       '1. 请先右键本压缩包 -> 选择【全部解压缩】（不要在压缩软件里直接双击脚本！）',
@@ -2635,7 +2904,6 @@ function exportShowcasePoster() {
 
   const tmp = document.createElement('canvas');
   tmp.width = 160; tmp.height = 160;
-  const totalFrames = getExportFrameCount();
 
   CURSOR_DEFS.forEach((def, idx) => {
     const r = Math.floor(idx / cols), col = idx % cols;
@@ -2648,7 +2916,7 @@ function exportShowcasePoster() {
     ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 22); ctx.fill(); ctx.stroke();
 
     const posterFrame = state.anim === 'static' ? 0 : ((def.mode === 'busy' || state.anim === 'spin') ? 1 : 2);
-    renderCursorFrame(tmp, def, posterFrame, totalFrames);
+    renderCursorFrame(tmp, def, posterFrame);
     ctx.imageSmoothingEnabled = !state.pixelMode;
     ctx.drawImage(tmp, x + (cardW - 134) / 2, y + 12, 134, 134);
 
