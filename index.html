@@ -711,7 +711,7 @@
             <div class="demo-pill" data-state="Wait">悬停：加载转圈</div>
             <div class="demo-pill" data-state="Help">悬停：帮助提示</div>
           </div>
-          <input class="sandbox-input" data-state="IBeam" placeholder="悬停这里体验：输入文字光标" readonly>
+          <input class="sandbox-input" data-state="IBeam" placeholder="点这里直接打字体验：小狗自动右下避让不挡字！">
         </div>
       </div>
 
@@ -1039,7 +1039,7 @@ const CURSOR_DEFS = [
   { key: 'Hand',        cn: '链接点击',   en: 'Link Select', file: '02_link',        hot: [0.18, 0.10], mode: 'hand' },
   { key: 'AppStarting', cn: '后台运行',   en: 'Working',     file: '03_working',     hot: [0.08, 0.08], mode: 'working' },
   { key: 'Wait',        cn: '忙碌等待',   en: 'Busy',        file: '04_busy',        hot: [0.50, 0.50], mode: 'busy' },
-  { key: 'IBeam',       cn: '文本输入',   en: 'Text',        file: '05_text',        hot: [0.22, 0.44], mode: 'ibeam' },
+  { key: 'IBeam',       cn: '文本输入',   en: 'Text',        file: '05_text',        hot: [0.14, 0.24], mode: 'ibeam' },
   { key: 'Help',        cn: '帮助选择',   en: 'Help',        file: '06_help',        hot: [0.08, 0.08], mode: 'help' },
   { key: 'No',          cn: '不可用',     en: 'Unavailable', file: '07_unavail',     hot: [0.50, 0.50], mode: 'no' },
   { key: 'Crosshair',   cn: '精准定位',   en: 'Precision',   file: '08_precision',   hot: [0.26, 0.26], mode: 'cross' },
@@ -1066,7 +1066,7 @@ const ANIMATION_NAMES = {
 const PURE_HOTSPOTS = {
   Arrow: [0.12, 0.12], Hand: [0.12, 0.12], AppStarting: [0.12, 0.12],
   Help: [0.12, 0.12], UpArrow: [0.12, 0.12], NWPen: [0.12, 0.84],
-  IBeam: [0.18, 0.46], Crosshair: [0.22, 0.22],
+  IBeam: [0.14, 0.24], Crosshair: [0.22, 0.22],
   Wait: [0.50, 0.50], No: [0.50, 0.50], SizeAll: [0.50, 0.50],
 };
 const HOTSPOT_STAR_STATES = new Set(['Arrow', 'Hand', 'AppStarting', 'Help', 'UpArrow']);
@@ -2269,23 +2269,23 @@ function getPurePose(def, frameIdx, ph, isStatic) {
 
 function getPurePlacement(S, def, spr, pose) {
   const baseFrac = state.scalePct / 100;
-  const cx = S * ({ ibeam: 0.62, cross: 0.55, ns: 0.56, nwse: 0.54, nesw: 0.46 }[def.mode] || 0.50);
-  const maxBox = S * baseFrac * (def.mode === 'ibeam' ? 0.80 : 0.94);
+  const cx = S * ({ ibeam: 0.72, cross: 0.55, ns: 0.56, nwse: 0.54, nesw: 0.46 }[def.mode] || 0.50);
+  const maxBox = S * baseFrac * (def.mode === 'ibeam' ? 0.50 : 0.94);
   const fit = Math.min(maxBox / spr.width, maxBox / spr.height);
   const dw = spr.width * fit, dh = spr.height * fit;
   const cos = Math.abs(Math.cos(pose.rot)), sin = Math.abs(Math.sin(pose.rot));
   const halfW = Math.abs(pose.sx) * dw / 2, halfH = pose.sy * dh / 2;
   const extentX = halfW * cos + halfH * sin;
   const extentY = halfW * sin + halfH * cos;
-  const margin = S * 0.06;
-  const jump = S * pose.lift;
+  const margin = S * 0.05;
+  const jump = S * (def.mode === 'ibeam' ? pose.lift * 0.35 : pose.lift);
 
-  // 用实际旋转包围盒为描边和腾空留白，并以角色脚底为弹跳基准。
+  // 用实际旋转包围盒为描边和腾空留白，并以角色脚底为弹跳基准；打字态沉至右下角绝不挡文字行！
   const capX = Math.min(cx, S - cx) - margin;
   const capY = (S - 2 * margin - jump / 2) / 2;
   const safeScale = Math.min(1, capX / extentX, capY / extentY);
   const safeExtentY = extentY * safeScale;
-  const groundCenter = def.mode === 'cross' || def.mode === 'we' ? 0.58 : 0.54;
+  const groundCenter = def.mode === 'ibeam' ? 0.72 : (def.mode === 'cross' || def.mode === 'we' ? 0.58 : 0.54);
   const ground = Math.min(S - margin, Math.max(S * groundCenter + dh / 2, margin + safeExtentY * 2));
   const cy = Math.max(margin + safeExtentY, ground - jump - safeExtentY);
 
@@ -2419,7 +2419,7 @@ function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme, isMultiFram
   if (def.mode === 'busy' || def.mode === 'no' || def.mode === 'move') {
     cx = S * 0.50; cy = S * 0.52; maxBox = S * baseFrac * 0.90;
   } else if (def.mode === 'ibeam') {
-    cx = S * 0.64; cy = S * 0.56; maxBox = S * baseFrac * 0.78;
+    cx = S * 0.72; cy = S * 0.74; maxBox = S * baseFrac * 0.50;
   } else if (def.mode === 'we') {
     cx = S * 0.50; cy = S * 0.64; maxBox = S * baseFrac * 0.76;
   } else if (def.mode === 'ns') {
@@ -2511,17 +2511,19 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCo
   } else if (def.mode === 'busy') {
     if (pure || isMultiFrame) drawOrbitLights(ctx, S, ph, theme);
   } else if (def.mode === 'ibeam') {
-    // 清晰优雅 I 字输入光标在左侧
-    const ix = pure ? hotX : S * 0.22;
-    const iy = pure ? hotY : S * 0.46;
-    ctx.strokeStyle = theme.border; ctx.lineWidth = S * 0.11; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(ix, iy - S * 0.32); ctx.lineTo(ix, iy + S * 0.32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy - S * 0.32); ctx.lineTo(ix + S * 0.10, iy - S * 0.32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy + S * 0.32); ctx.lineTo(ix + S * 0.10, iy + S * 0.32); ctx.stroke();
-    ctx.strokeStyle = theme.arrow; ctx.lineWidth = S * 0.055;
-    ctx.beginPath(); ctx.moveTo(ix, iy - S * 0.32); ctx.lineTo(ix, iy + S * 0.32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy - S * 0.32); ctx.lineTo(ix + S * 0.10, iy - S * 0.32); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ix - S * 0.10, iy + S * 0.32); ctx.lineTo(ix + S * 0.10, iy + S * 0.32); ctx.stroke();
+    // 清晰优雅 I 字输入光标稳居左上文字行，角色退让至右下角绝不挡字！
+    const ix = hotX;
+    const iy = hotY;
+    const halfH = S * 0.18;
+    const capW = S * 0.075;
+    ctx.strokeStyle = theme.border; ctx.lineWidth = S * 0.085; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ix, iy - halfH); ctx.lineTo(ix, iy + halfH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - capW, iy - halfH); ctx.lineTo(ix + capW, iy - halfH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - capW, iy + halfH); ctx.lineTo(ix + capW, iy + halfH); ctx.stroke();
+    ctx.strokeStyle = theme.arrow; ctx.lineWidth = S * 0.042;
+    ctx.beginPath(); ctx.moveTo(ix, iy - halfH); ctx.lineTo(ix, iy + halfH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - capW, iy - halfH); ctx.lineTo(ix + capW, iy - halfH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ix - capW, iy + halfH); ctx.lineTo(ix + capW, iy + halfH); ctx.stroke();
   } else if (def.mode === 'help') {
     if (!pure) drawCuteArrow(ctx, S * 0.08, S * 0.08, S * 0.36, theme);
     drawBadgeCircle(ctx, S * 0.80, S * 0.22 - (isStatic ? 0 : Math.abs(Math.sin(ph)) * S * 0.04), S * 0.15, '?', theme.accent);
