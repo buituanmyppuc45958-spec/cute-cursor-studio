@@ -122,6 +122,9 @@
   .guide-step :is(ul, ol) { margin: 0; padding-inline-start: 1.5em; }
   .guide-step li + li { margin-top: 4px; }
   .guide-step p { margin: 6px 0; }
+  .guide-motions { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  .guide-motions th, .guide-motions td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .guide-motions tbody th { white-space: nowrap; }
   .guide-step :is(p, li) { overflow-wrap: anywhere; }
   .guide-prompt { margin-top: 9px; padding: 8px; border-radius: 8px; background: #fff5f8; }
   .guide-prompt h4 { margin: 0; font-size: 12px; }
@@ -553,7 +556,7 @@
         <section class="guide-step">
           <h3>第 2 步 · 豆包出图 4 条避坑</h3>
           <ol>
-            <li>出图用纯平 <code>#FFFFFF</code> 白底，无投影、无渐变。视频使用纯绿幕。</li>
+            <li>普通单图可用纯平 <code>#FFFFFF</code> 白底，浅色宠物优先用下方的天空蓝底。画面去掉投影和渐变，常规视频可用纯绿幕。</li>
             <li>白猫、白狗加闭合深色粗描边，抠图时保住白毛。</li>
             <li>四宫格去掉网格线和文字，四周留足白边，耳朵和尾巴完整入镜。</li>
             <li>同一循环稳住脸型，只动四肢和尾巴，避免画面闪变。</li>
@@ -575,13 +578,44 @@
           </div>
         </section>
         <section class="guide-step">
+          <h3>进阶爆款 · 6 态高阶动效 &amp; 0 抖动敲键冒小花步骤</h3>
+          <p><b>浅色毛孩子先用天空蓝底。</b> 白猫、白狗用白底容易抠穿。出图时用纯平淡天蓝 <code>#CFE6FF</code>，外轮廓用闭合深可可棕 <code>#4A3528</code>。上传后选「🩵 天空蓝去底（专护白毛）」，预览确认耳尖、白毛和项圈完整。</p>
+          <table class="guide-motions" aria-label="六态动作拆解">
+            <thead><tr><th scope="col">状态</th><th scope="col">动作怎么做</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">待机</th><td>脚底固定，胸口微呼吸。</td></tr>
+              <tr><th scope="row">点击</th><td>推一下墨镜，或抬爪轻拍。</td></tr>
+              <tr><th scope="row">打字</th><td>端坐敲迷你键盘，左右前爪交替。</td></tr>
+              <tr><th scope="row">加载</th><td>举迷你吹风机吹毛，局部毛尖轻摆。</td></tr>
+              <tr><th scope="row">移动</th><td>两帧交替迈步走秀，保持头部高度与画幅。</td></tr>
+              <tr><th scope="row">休眠</th><td>优雅瘫成一条直线，保持全身入镜。</td></tr>
+            </tbody>
+          </table>
+          <ol>
+            <li>先用咒语 ④ 出一张端坐敲键盘的锁脸基准图，后续各状态沿用脸型、毛色和项圈。</li>
+            <li>把基准图作为咒语 ⑤ 的参考。检查两帧叠合时，头、身体和键盘都能对齐。保留原画布和边距，把两帧交替合成 GIF 或短视频，传到「打字/手写态」。</li>
+            <li>到右侧输入框实际敲键，确认每次击键都有花。Windows 动态指针安装后会循环播放花与星芒，工字热点固定在左上。</li>
+          </ol>
+          <div class="guide-prompt">
+            <h4>咒语 ④ · 天空蓝底护白毛「锁脸基准图」</h4>
+            <p id="promptSky">以我上传的猫狗照片为参考，画一张 Q 版像素全身锁脸基准图。保留原有脸型、毛色、花纹和项圈。角色端坐在迷你键盘后，前爪搭在键帽边，两只耳朵、四爪和尾巴完整入镜。固定镜头、比例和构图，全身居中留边，不裁切。背景为纯平淡天蓝 #CFE6FF，角色外轮廓用闭合深可可棕 #4A3528 描边。无投影、渐变、文字、水印或背景装饰。</p>
+            <button type="button" class="mini-btn" id="btnCopyPromptSky" aria-live="polite">📋 一键复制</button>
+          </div>
+          <div class="guide-prompt">
+            <h4>咒语 ⑤ · 严格锁底座「交替爪敲键盘 + 冒像素小花」配对帧</h4>
+            <p id="promptTyping">以上传的端坐敲键盘基准图为参考，输出两张同尺寸独立帧。锁定镜头、画布、透视和边距，头、身体、尾巴、项圈与迷你键盘的位置、比例和角度 100% 纹丝不动。只切换两只前爪：A 帧左爪按键、右爪微抬，B 帧右爪按键、左爪微抬。每帧在按下的键帽上方蹦出 1～2 朵暖粉或鹅黄硬边像素小花，配一颗短促击键星芒。沿用 #CFE6FF 纯平底和 #4A3528 闭合描边，保持全身完整，无镜头晃动、缩放、阴影或网格线。</p>
+            <button type="button" class="mini-btn" id="btnCopyPromptTyping" aria-live="polite">📋 一键复制</button>
+          </div>
+        </section>
+        <section class="guide-step">
           <h3>第 3 步 · 10 秒出包与 Windows 安装</h3>
           <p>把素材拖进上方上传框。四宫格可点「传2×2四宫格」。调好大小，开启防误触定位点，再点「免费导出全套 15 态安装包 (.zip)」。</p>
           <ol>
             <li>下载完成后，务必右键 ZIP 文件，选<b>「全部解压缩」</b>。</li>
             <li>打开解压后的文件夹，双击 <code>01_双击一键安装指针.bat</code>，1 秒全局生效。</li>
           </ol>
-          <p>要恢复默认白箭头，随时双击 <code>02_双击一键恢复默认指针.bat</code>。在 Windows「设置 → 辅助功能 → 鼠标指针」里可无损调大小。</p>
+          <p>要恢复默认白箭头，随时双击 <code>02_双击一键恢复默认指针.bat</code>。</p>
+          <p>如果 Windows 默认显示的光标偏小，到「设置 → 辅助功能 → 鼠标指针和触控」拉大指针尺寸。导出时也可选「128px 极清大号」，让毛发细节更清楚。</p>
         </section>
       </details>
       <div class="sample-row">
@@ -649,6 +683,7 @@
         <div class="chip-group" id="bgModeChips" role="group" aria-label="抠像模式">
           <button type="button" class="chip" data-bgmode="green" aria-pressed="false">🟢 绿幕去绿边（护白毛）</button>
           <button type="button" class="chip active" data-bgmode="flood" aria-pressed="true">✨ 纯色/白底泛洪（护白毛）</button>
+          <button type="button" class="chip" data-bgmode="sky" aria-pressed="false">🩵 天空蓝去底（专护白毛）</button>
         </div>
         <label for="rngTol">去底容差（越大抠得越干净）<span class="val" id="valTol">36</span></label>
         <input type="range" id="rngTol" min="10" max="90" value="36">
@@ -735,7 +770,7 @@
             <div class="demo-pill" data-state="Wait">悬停：加载转圈</div>
             <div class="demo-pill" data-state="Help">悬停：帮助提示</div>
           </div>
-          <input class="sandbox-input" data-state="IBeam" placeholder="点这里直接打字体验：小狗自动右下避让不挡字！">
+          <input class="sandbox-input" data-state="IBeam" aria-label="打字冒像素小花体验" placeholder="敲几个字，试试冒小花！">
         </div>
       </div>
 
@@ -1052,7 +1087,8 @@ function getFramesForDef(def) {
 function getSpriteForDef(def, frameIdx = 0) {
   const frames = getFramesForDef(def);
   if (!frames.length) return state.processedSprite;
-  return frames[state.anim === 'static' ? 0 : frameIdx % frames.length];
+  const useFirstFrame = state.anim === 'static' || (def.mode === 'ibeam' && !state.extraProcessedFrames.text.length);
+  return frames[useFirstFrame ? 0 : frameIdx % frames.length];
 }
 
 function getFrameCountForSequence(frames) {
@@ -1305,6 +1341,8 @@ function initUI() {
   bindPromptCopy(document.getElementById('btnCopyPromptSingle'), document.getElementById('promptSingle'));
   bindPromptCopy(document.getElementById('btnCopyPrompt2x2'), document.getElementById('prompt2x2'));
   bindPromptCopy(document.getElementById('btnCopyPromptVideo'), document.getElementById('promptVideo'));
+  bindPromptCopy(document.getElementById('btnCopyPromptSky'), document.getElementById('promptSky'));
+  bindPromptCopy(document.getElementById('btnCopyPromptTyping'), document.getElementById('promptTyping'));
   const guide = document.getElementById('doubaoGuide');
   const openLinkedGuide = () => {
     if (location.hash === '#doubaoGuide') guide.open = true;
@@ -1806,6 +1844,12 @@ function isGreenScreenColor([r, g, b]) {
   return g >= 135 && g - Math.max(r, b) >= 42;
 }
 
+const SKY_BACKGROUND_RGB = [207, 230, 255];
+
+function isSkyCornerColor([r, , b]) {
+  return b - r >= 10 && b >= 190;
+}
+
 function detectBackgroundType(imgOrCanvas) {
   const w = imgOrCanvas.naturalWidth || imgOrCanvas.width;
   const h = imgOrCanvas.naturalHeight || imgOrCanvas.height;
@@ -1818,7 +1862,11 @@ function detectBackgroundType(imgOrCanvas) {
   });
   const colors = getOpaqueCornerColors(ctx.getImageData(0, 0, 4, 1).data, [0, 4, 8, 12]);
   if (colors.filter(isGreenScreenColor).length >= 3) return 'green';
-  return getMatchingCornerColors(colors, DEFAULT_SPRITE_SETTINGS.tol).length >= 3 ? 'flood' : 'none';
+  const matching = getMatchingCornerColors(colors, DEFAULT_SPRITE_SETTINGS.tol);
+  if (matching.length < 3) return 'none';
+  const average = [0, 1, 2].map(channel =>
+    colors.reduce((sum, color) => sum + color[channel], 0) / colors.length);
+  return isSkyCornerColor(average) && matching.filter(isSkyCornerColor).length >= 3 ? 'sky' : 'flood';
 }
 
 function visitAdjacentPixels(index, w, h, visit) {
@@ -1829,8 +1877,103 @@ function visitAdjacentPixels(index, w, h, visit) {
   if (index < (h - 1) * w) visit(index + w);
 }
 
+function clearSkyBackground(data, w, h, tol, corners) {
+  const references = getMatchingCornerColors(corners.filter(isSkyCornerColor), Math.min(tol, 36));
+  if (references.length < 2) references.push(SKY_BACKGROUND_RGB);
+  const pixelCount = w * h;
+  const visited = new Uint8Array(pixelCount);
+  const exterior = new Int32Array(pixelCount);
+  let exteriorCount = 0;
+
+  function nearSky(r, g, b, tolerance) {
+    return references.some(ref => colorDistanceSquared(r, g, b, ref) <= tolerance ** 2);
+  }
+
+  function visitExterior(index) {
+    if (visited[index]) return;
+    const p = index * 4;
+    const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
+    if (a <= 20 || b < 160 || b < g || b - r < 6 || !nearSky(r, g, b, tol)) return;
+    visited[index] = 1;
+    exterior[exteriorCount++] = index;
+    data[p + 3] = 0;
+  }
+
+  for (let x = 0; x < w; x++) {
+    visitExterior(x);
+    visitExterior((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    visitExterior(y * w);
+    visitExterior(y * w + w - 1);
+  }
+  for (let i = 0; i < exteriorCount; i++) visitAdjacentPixels(exterior[i], w, h, visitExterior);
+  if (!exteriorCount) return;
+
+  // 只有接近底色的浓蓝连通块可作为腿间孔洞。小蓝饰与暖白、浅绿、暖色花不参与。
+  const holes = new Int32Array(pixelCount);
+  const holeTolerance = Math.min(tol, 28);
+  let holeSize = 0;
+  let holeIsOpen = false;
+  function visitHole(index) {
+    if (visited[index]) return;
+    const p = index * 4;
+    const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
+    if (a <= 20 || b < 185 || b - r < 16 || b - g < 6 || !nearSky(r, g, b, holeTolerance)) return;
+    visited[index] = 2;
+    holes[holeSize++] = index;
+  }
+
+  function expandHole(index) {
+    if (visited[index] === 1 || (!visited[index] && data[index * 4 + 3] <= 20)) {
+      holeIsOpen = true;
+      return;
+    }
+    visitHole(index);
+  }
+
+  for (let index = 0; index < pixelCount; index++) {
+    holeSize = 0;
+    holeIsOpen = false;
+    visitHole(index);
+    for (let i = 0; i < holeSize; i++) visitAdjacentPixels(holes[i], w, h, expandHole);
+    if (holeIsOpen || holeSize < 20) continue;
+    for (let i = 0; i < holeSize; i++) {
+      const hole = holes[i];
+      data[hole * 4 + 3] = 0;
+      exterior[exteriorCount++] = hole;
+    }
+  }
+
+  // 淡蓝晕只从已去除区域走两圈，遇到深描边或中性色立即停下。
+  const fringeTolerance = Math.min(48, tol + 12);
+  function visitFringe(index) {
+    if (visited[index]) return;
+    const p = index * 4;
+    const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
+    const excess = b - r;
+    const brightness = .2126 * r + .7152 * g + .0722 * b;
+    if (!a || excess < 5 || b < g || brightness <= 145 || !nearSky(r, g, b, fringeTolerance)) return;
+    visited[index] = 3;
+    exterior[exteriorCount++] = index;
+    data[p + 2] = Math.round(b - excess * .55);
+    data[p + 3] = Math.round(a * Math.max(.28, 1 - excess / 70));
+  }
+
+  let start = 0;
+  for (let ring = 0; ring < 2; ring++) {
+    const end = exteriorCount;
+    for (let i = start; i < end; i++) visitAdjacentPixels(exterior[i], w, h, visitFringe);
+    start = end;
+  }
+}
+
 function clearCornerBackground(data, w, h, tol, mode) {
   const corners = getOpaqueCornerColors(data, getCornerOffsets(w, h));
+  if (mode === 'sky') {
+    clearSkyBackground(data, w, h, tol, corners);
+    return;
+  }
   const green = mode === 'green';
   const references = green ? corners.filter(isGreenScreenColor) : getMatchingCornerColors(corners, Math.min(tol, 36));
   const paleRefs = references.map(color => Math.min(...color) >= 240 && Math.max(...color) - Math.min(...color) <= 5);
@@ -1924,7 +2067,7 @@ function prepareSpriteFrame(rawImg, { removeBg, bgMode, tol, pixelMode }) {
   const imgData = ctx.getImageData(0, 0, w, h);
   const transparent = getCornerOffsets(w, h).filter(p => imgData.data[p + 3] <= 20).length >= 3;
 
-  if (removeBg && (bgMode === 'green' || !transparent)) {
+  if (removeBg && (bgMode === 'green' || bgMode === 'sky' || !transparent)) {
     clearCornerBackground(imgData.data, w, h, tol, bgMode);
     ctx.putImageData(imgData, 0, 0);
   }
@@ -2205,7 +2348,7 @@ function getPurePlacement(S, def, spr, pose) {
   const extentX = halfW * cos + halfH * sin;
   const extentY = halfW * sin + halfH * cos;
   const margin = S * 0.05;
-  const jump = S * (def.mode === 'ibeam' ? pose.lift * 0.35 : pose.lift);
+  const jump = S * pose.lift;
 
   // 用实际旋转包围盒为描边和腾空留白，并以角色脚底为弹跳基准；打字态沉至右下角绝不挡文字行！
   const capX = Math.min(cx, S - cx) - margin;
@@ -2244,9 +2387,10 @@ function drawContactShadow(ctx, S, placement) {
 }
 
 function drawPureCharacter(ctx, S, def, spr, frameIdx, ph, isStatic, isMultiFrame) {
-  const pose = isMultiFrame && !isStatic
+  const fixedPose = isStatic || def.mode === 'ibeam';
+  const pose = isMultiFrame && !fixedPose
     ? getMultiFramePose(def, ph)
-    : getPurePose(def, frameIdx, ph, isStatic);
+    : getPurePose(def, frameIdx, ph, fixedPose);
   const placement = getPurePlacement(S, def, spr, pose);
   drawContactShadow(ctx, S, placement);
 
@@ -2310,7 +2454,8 @@ function drawPurePen(ctx, S, x, y, ph, theme) {
 function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme, isMultiFrame) {
   // 单张贴纸沿用各状态原有动效，多帧角色共用轻动效。
   let dy = 0, rot = 0, sx = 1, sy = 1;
-  if (!isStatic) {
+  const animate = !isStatic && def.mode !== 'ibeam';
+  if (animate) {
     if (isMultiFrame) {
       const pose = getMultiFramePose(def, ph);
       dy = -S * pose.lift;
@@ -2374,7 +2519,7 @@ function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme, isMultiFram
   const extentY = (Math.abs(Math.sin(rot) * sx) * dw + Math.abs(Math.cos(rot) * sy) * dh) / 2;
   const x = Math.max(extentX, Math.min(S - extentX, cx));
   let y = Math.max(extentY, Math.min(S - extentY, cy + dy));
-  if (isMultiFrame && !isStatic && state.anim === 'bounce' && def.mode !== 'busy') {
+  if (isMultiFrame && animate && state.anim === 'bounce' && def.mode !== 'busy') {
     const ground = Math.min(S * 0.94, cy + dh * 0.515);
     y = Math.max(extentY, ground - extentY + dy);
     drawContactShadow(ctx, S, { cx: x, dw, ground, height: ground - y - extentY });
@@ -2387,7 +2532,51 @@ function drawClassicCharacter(ctx, S, def, spr, ph, isStatic, theme, isMultiFram
   ctx.restore();
 }
 
-function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCountForDef(def)) {
+const TYPING_FLOWER_COLORS = ['#ff9fbc', '#ffe086', '#ffc397'];
+
+function drawTypingFlower(ctx, x, y, unit, color) {
+  const left = Math.round(x) - 3 * unit;
+  const top = Math.round(y) - 3 * unit;
+  const row = (col, line, width, height = 1) =>
+    ctx.fillRect(left + col * unit, top + line * unit, width * unit, height * unit);
+  ctx.fillStyle = color;
+  row(2, 0, 3);
+  row(1, 1, 5);
+  row(0, 2, 7, 3);
+  row(1, 5, 5);
+  row(2, 6, 3);
+  ctx.fillStyle = '#fff7dc';
+  row(3, 2, 1, 3);
+  row(2, 3, 3);
+  if (color === TYPING_FLOWER_COLORS[1]) ctx.fillStyle = '#f5a0b5';
+  row(3, 3, 1);
+}
+
+function drawTypingSpark(ctx, x, y, unit) {
+  const left = Math.round(x);
+  const top = Math.round(y);
+  ctx.fillStyle = '#fff3b4';
+  ctx.fillRect(left - unit, top, unit * 3, unit);
+  ctx.fillRect(left, top - unit, unit, unit * 3);
+}
+
+function drawTypingLoop(ctx, size, progress) {
+  const unit = size >= 120 ? 2 : 1;
+  for (let i = 0; i < 2; i++) {
+    const phase = (progress + i * .5) % 1;
+    if (phase >= .64) continue;
+    const rise = phase / .64;
+    const x = size * (.46 + i * .11);
+    const y = size * (.46 - rise * .19);
+    ctx.save();
+    ctx.globalAlpha = 1 - rise * .85;
+    drawTypingFlower(ctx, x - rise * size * .04, y, unit, TYPING_FLOWER_COLORS[i]);
+    if (rise < .5) drawTypingSpark(ctx, x + unit * 5, y - unit * 4, unit);
+    ctx.restore();
+  }
+}
+
+function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCountForDef(def), { typingEffects = true } = {}) {
   const S = canvas.width;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, S, S);
@@ -2438,7 +2627,8 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCo
   } else if (def.mode === 'busy') {
     if (pure || isMultiFrame) drawOrbitLights(ctx, S, ph, theme);
   } else if (def.mode === 'ibeam') {
-    // 清晰优雅 I 字输入光标稳居左上文字行，角色退让至右下角绝不挡字！
+    if (!isStatic && typingEffects) drawTypingLoop(ctx, S, effectIdx / totalFrames);
+    // 工字线与 CUR/ANI 的热点共用同一像素坐标。
     const ix = hotX;
     const iy = hotY;
     const halfH = S * 0.18;
@@ -2496,7 +2686,7 @@ function renderCursorFrame(canvas, def, frameIdx, totalFrames = getExportFrameCo
     else drawCuteArrow(ctx, S * 0.26, S * 0.10, S * 0.36, theme, -0.52);
   }
 
-  if (!isStatic && (def.mode === 'arrow' || (isMultiFrame && def.mode !== 'busy'))) {
+  if (!isStatic && (def.mode === 'arrow' || (isMultiFrame && def.mode !== 'busy' && def.mode !== 'ibeam'))) {
     if (state.anim === 'heart') {
       for (let i = 0; i < 2; i++) {
         const phase = (effectIdx / totalFrames + i * 0.45) % 1;
@@ -2531,7 +2721,8 @@ function updateSandboxCursor() {
   document.getElementById('sandboxTip').textContent =
     `${CURSOR_STYLES[state.cursorStyle].name} · 当前体验：${def.cn}（${def.en}）`;
   if (!state.processedSprite) return;
-  renderCursorFrame(sandboxCanvas, def, state.frameIdx);
+  const frameIdx = def.mode === 'ibeam' ? 0 : state.frameIdx;
+  renderCursorFrame(sandboxCanvas, def, frameIdx, undefined, { typingEffects: false });
   const url = sandboxCanvas.toDataURL('image/png');
   const [hx, hy] = getHotspotPixels(def, sandboxCanvas.width);
   document.getElementById('sandboxStage').style.cursor = `url(${url}) ${hx} ${hy}, auto`;
@@ -2871,10 +3062,47 @@ function spawnBurst(x, y, count = 6) {
   }
 }
 
+function bindSandboxTyping(input, emit) {
+  let lastKeyAt = -Infinity;
+  input.addEventListener('keydown', event => {
+    if (!event.isTrusted || event.metaKey || (event.ctrlKey && !event.getModifierState('AltGraph'))) return;
+    const key = event.key;
+    const typed = Array.from(key).length === 1 || ['Backspace', 'Delete', 'Enter', 'Process', 'Dead'].includes(key);
+    if (!typed) return;
+    lastKeyAt = event.timeStamp;
+    emit();
+  });
+  input.addEventListener('input', event => {
+    // 软键盘及输入法可能直接给 input，同一次物理击键只冒一次花。
+    if (!event.isTrusted || event.timeStamp - lastKeyAt <= 80) return;
+    if (['insertText', 'insertCompositionText', 'insertFromComposition', 'deleteContentBackward', 'deleteContentForward'].includes(event.inputType)) {
+      emit();
+    }
+  });
+}
+
 function initTouchStage() {
   const stage = document.getElementById('sandboxStage');
   const cv = document.getElementById('touchCursorCanvas');
   if (!stage || !cv) return;
+  const input = stage.querySelector('.sandbox-input');
+  const typingParticles = [];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  input.addEventListener('focus', () => selectCursor(CURSOR_DEFS.find(def => def.mode === 'ibeam')));
+  bindSandboxTyping(input, () => {
+    const field = input.getBoundingClientRect();
+    const layer = cv.getBoundingClientRect();
+    const x = Math.min(layer.width - 22, field.right - layer.left - 8);
+    const y = field.top - layer.top + 4;
+    const now = performance.now();
+    const count = Math.random() < .5 ? 1 : 2;
+    for (let i = 0; i < count; i++) {
+      typingParticles.push({
+        x: x - i * 16, y: y + i * 8, born: now, life: 440 + i * 90,
+        dx: i === 0 ? 13 : -14, color: TYPING_FLOWER_COLORS[Math.floor(Math.random() * TYPING_FLOWER_COLORS.length)],
+      });
+    }
+  });
 
   function resizeCv() {
     const r = cv.getBoundingClientRect();
@@ -2900,7 +3128,7 @@ function initTouchStage() {
     const p = localPos(ev);
     touchFx.active = ev.pointerType === 'touch';
     touchFx.x = p.x; touchFx.y = p.y;
-    spawnBurst(p.x, p.y, 7);
+    if (ev.target !== input) spawnBurst(p.x, p.y, 7);
     // 如果点到了里面的演示胶囊，同时切换对应光标状态
     const hit = ev.target.closest('[data-state]');
     if (hit) {
@@ -2920,7 +3148,7 @@ function initTouchStage() {
   stage.addEventListener('pointercancel', () => { touchFx.active = false; });
   stage.addEventListener('pointerup', () => { touchFx.active = false; });
 
-  function drawTouchLoop() {
+  function drawTouchLoop(now) {
     const ctx = cv.getContext('2d');
     const dpr = cv._dpr || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2940,9 +3168,9 @@ function initTouchStage() {
 
     // 2. 在触屏设备（或用户按住拖动时）于指尖同步渲染超大高清动态指针，手机玩起来超级丝滑直观！
     if (state.processedSprite && (window.innerWidth <= 920 || IS_MOBILE || touchFx.active)) {
-      const src = previewCanvases[state.selectedKey] || previewCanvases['Arrow'];
+      const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
+      const src = def.mode === 'ibeam' ? sandboxCanvas : previewCanvases[def.key];
       if (src) {
-        const def = CURSOR_DEFS.find(d => d.key === state.selectedKey) || CURSOR_DEFS[0];
         const drawSz = 68;
         const [hx, hy] = getHotspotPixels(def, src.width);
         const displayScale = drawSz / src.width;
@@ -2953,6 +3181,22 @@ function initTouchStage() {
         ctx.drawImage(src, touchFx.x - hx * displayScale, touchFx.y - hy * displayScale, drawSz, drawSz);
         ctx.restore();
       }
+    }
+    for (let i = typingParticles.length - 1; i >= 0; i--) {
+      const particle = typingParticles[i];
+      const t = Math.max(0, (now - particle.born) / particle.life);
+      if (t >= 1) {
+        typingParticles.splice(i, 1);
+        continue;
+      }
+      const travel = reduceMotion.matches ? 0 : t;
+      const x = particle.x + particle.dx * travel;
+      const y = particle.y - 68 * travel + 34 * travel * travel;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (1 - t) * 2);
+      drawTypingFlower(ctx, x, y, 2, particle.color);
+      if (t < .55) drawTypingSpark(ctx, x + 10, y - 9, 1);
+      ctx.restore();
     }
     requestAnimationFrame(drawTouchLoop);
   }

@@ -197,6 +197,7 @@
       width: 25px; height: 25px; border: 1px solid #d892368c; border-radius: 50%; color: #b56817; background: #fff2dcad;
     }
     .fx-heart .icon, .fx-star .icon, .fx-paw .icon { width: 13px; height: 13px; }
+    .fx-flower .icon { width: 24px; height: 20px; shape-rendering: crispEdges; }
     .fx-dust { width: 4px; height: 4px; background: #b9a894; }
     .state-section { margin-top: 15px; }
     .state-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
@@ -328,6 +329,12 @@
       <symbol id="icon-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.55"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M5 16a2 2 0 0 1-1-1.7V6a2 2 0 0 1 2-2h8.3A2 2 0 0 1 16 5" stroke-linecap="round"/></g></symbol>
       <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20.2 4.8 13c-4.5-4.7 2.5-10.8 7.2-5.2 4.7-5.6 11.7.5 7.2 5.2Z" fill="currentColor"/></symbol>
       <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 1.8c1.3 6.7 3.5 8.9 10.2 10.2-6.7 1.3-8.9 3.5-10.2 10.2C10.7 15.5 8.5 13.3 1.8 12 8.5 10.7 10.7 8.5 12 1.8Z" fill="currentColor"/></symbol>
+      <symbol id="icon-flower" viewBox="0 0 12 10">
+        <path fill="currentColor" d="M2 3h3v1h1v1h1v3H6v1H5v1H2V9H1V8H0V5h1V4h1z"/>
+        <path fill="#fff7dc" d="M3 5h1v1h1v1H4v1H3V7H2V6h1z"/>
+        <path fill="#e37c94" d="M3 6h1v1H3z"/>
+        <path fill="#ffe087" d="M9 0h1v1h1v1h-1v1H9V2H8V1h1zM11 4h1v1h-1z"/>
+      </symbol>
       <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 .7 6.3M5 10V5m0 5h5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4m-12 6v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -459,7 +466,8 @@ To do:
             </ol>
             <p class="prompt" id="pgDoubaoPrompt">根据参考图，把这只宠物画成 Q 版 2×2 四宫格小跑精灵表。保持同一脸型、配色、身体大小、侧向视角和画面位置，仅改变四肢与尾巴。按左上、右上、左下、右下依次画四帧：前爪前伸、落地承重、另一侧前爪前伸、另一侧落地承重，最后一帧顺滑接回第一帧。画布 1:1，四格等大，纯平 #FFFFFF 白底，闭合深色粗描边，无投影、无渐变、无边框、无网格线、无文字。每格四周留足白边，耳朵、四爪和尾巴完整入镜。</p>
             <button type="button" class="action" id="btnPgCopyDoubao" aria-live="polite">📋 一键复制</button>
-            <a class="action guide-link" href="./index.html#doubaoGuide">去工坊看完整 3 套咒语 →</a>
+            <p>浅色毛孩子可用纯平淡天蓝 <code>#CFE6FF</code> 底，再选工坊的「天空蓝去底」护白毛。工坊教程也收录了进阶敲键冒小花咒语。</p>
+            <a class="action guide-link" href="./index.html#doubaoGuide">去工坊看完整 5 套咒语 →</a>
           </section>
           <section class="install-step">
             <h3>Step 3 · 导出与 Windows 解压安装</h3>
@@ -949,6 +957,7 @@ To do:
       flashKey('r', now, mouseKeys.r.held);
       openMenu(pointer.x, pointer.y, target);
     });
+    noteBody.addEventListener('keydown', onNoteKeydown);
     stage.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         if (!menu.hidden) closeMenu(true);
@@ -1021,10 +1030,11 @@ To do:
       preview = null;
       cancelFetch();
       if (drag) cancelDrag();
-      snapPaw();
+      const editingTarget = noteBody.contains(event.target);
+      if (!editingTarget) snapPaw();
       flashKey('l', now, true);
       const belly = wasDizzy && !event.target.closest('button');
-      if (noteBody.contains(event.target)) reaction = null;
+      if (editingTarget) reaction = null;
       else react(belly ? 'belly_rub' : 'left_click', belly ? 1500 : 340, now);
       if (menu.contains(event.target)) {
         lastTap = null;
@@ -1266,29 +1276,37 @@ To do:
     }
 
     function readingBounds() {
-      if (!pointer.inside || pointer.hover !== noteBody || note.hidden) return null;
+      const editing = document.activeElement === noteBody;
+      if (note.hidden || (!editing && (!pointer.inside || pointer.hover !== noteBody))) return null;
       const desk = stage.getBoundingClientRect();
       const text = noteBody.getBoundingClientRect();
       return { left: text.left - desk.left, top: text.top - desk.top,
-        right: text.right - desk.left, bottom: text.bottom - desk.top };
+        right: text.right - desk.left, bottom: text.bottom - desk.top, editing };
     }
 
     function readingGoal(bounds) {
       const margin = petSize() * .5 + 8;
-      const { left, right, top, bottom } = bounds;
-      const x = clamp(pointer.x, margin, size.width - margin);
-      const y = clamp(pointer.y, margin, size.height - margin);
+      const { left, right, top, bottom, editing } = bounds;
+      const origin = editing ? { x: (left + right) / 2, y: (top + bottom) / 2 } : pointer;
+      const x = clamp(origin.x, margin, size.width - margin);
+      const y = clamp(origin.y, margin, size.height - margin);
       const choices = [
         { x: left - margin, y }, { x: right + margin, y },
         { x, y: top - margin }, { x, y: bottom + margin }
       ];
       const inside = choices.filter(point => point.x >= margin && point.x <= size.width - margin &&
         point.y >= margin && point.y <= size.height - margin);
-      inside.sort((a, b) => distance(a, pointer) - distance(b, pointer));
-      return inside[0] || choices[2];
+      inside.sort((a, b) => distance(a, origin) - distance(b, origin));
+      return inside[0] || fitDog(choices[2].x, choices[2].y);
     }
 
     function advanceDog(now, dt, reading) {
+      if (reading?.editing) {
+        const target = readingGoal(reading);
+        dog.x = target.x;
+        dog.y = target.y;
+        return;
+      }
       const wallPreview = preview?.id === 'wall';
       if (!fetch && !wallPreview && drag?.kind === 'marquee' && drag.moved) {
         snapPaw(drag.corner);
@@ -1347,6 +1365,7 @@ To do:
     }
 
     function resolveState(now, reading) {
+      if (reading?.editing) return 'idle_sit';
       if (preview && now < preview.until) return preview.id;
       preview = null;
       if (drag?.moved && drag.kind !== 'note') return 'fetch_ball';
@@ -1377,12 +1396,34 @@ To do:
         if (label === 'Woof!') node.insertAdjacentHTML('beforeend', icon('heart'));
       } else if (kind !== 'dust') {
         node.innerHTML = icon(kind);
+        if (kind === 'flower') node.style.color = label;
       }
       node.style.left = Math.round(clamp(x, 10, size.width - 10)) + 'px';
       node.style.top = Math.round(clamp(y, 12, size.height - 8)) + 'px';
       node.style.opacity = '0';
       effects.append(node);
       particles.add({ node, born, life, dx, dy, kind });
+    }
+
+    const NOTE_FLOWER_COLORS = ['#f493b0', '#edbe58', '#efa579'];
+    const NOTE_NON_TYPING_KEYS = new Set([
+      'Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'NumLock', 'ScrollLock',
+      'Fn', 'FnLock', 'Symbol', 'SymbolLock', 'Escape', 'Tab',
+    ]);
+
+    function onNoteKeydown(event) {
+      if (!event.isTrusted || note.hidden || NOTE_NON_TYPING_KEYS.has(event.key)) return;
+      const reading = readingBounds();
+      if (!reading?.editing) return;
+      const anchor = readingGoal(reading);
+      const towardNote = anchor.x <= (reading.left + reading.right) / 2 ? 1 : -1;
+      const now = performance.now();
+      const count = Math.random() < .5 ? 1 : 2;
+      for (let i = 0; i < count; i++) {
+        const color = NOTE_FLOWER_COLORS[Math.floor(Math.random() * NOTE_FLOWER_COLORS.length)];
+        spawn('flower', anchor.x + towardNote * (17 + i * 13), anchor.y - 10 + i * 5,
+          now, 460 + i * 90, towardNote * (13 - i * 21), -34, color);
+      }
     }
 
     function spawnHearts(x, y, now) {
@@ -1402,7 +1443,10 @@ To do:
           const shift = reducedMotion.matches ? 0 : t;
           const scale = kind === 'paw' ? 1 + shift * .34 : 1;
           node.style.opacity = String(alpha);
-          node.style.transform = 'translate(-50%,-50%) translate(' + dx * shift + 'px,' + dy * shift + 'px) scale(' + scale + ')';
+          const x = dx * shift;
+          const y = dy * (kind === 'flower' ? 2 * shift - shift * shift : shift);
+          const offset = kind === 'flower' ? [Math.round(x), Math.round(y)] : [x, y];
+          node.style.transform = 'translate(-50%,-50%) translate(' + offset[0] + 'px,' + offset[1] + 'px) scale(' + scale + ')';
         }
       }
     }
@@ -1429,7 +1473,7 @@ To do:
       spawn('bubble', clamp(dog.x + 19, 35, size.width - 35), dog.y - petSize() * .34, now, 880, 3, -14, 'Woof!');
     }
 
-    function drawDog(now, dt) {
+    function drawDog(now, dt, editing) {
       ctx.clearRect(0, 0, size.width, size.height);
       const side = petSize();
       let key = byState.get(active).sprite;
@@ -1457,7 +1501,7 @@ To do:
           wheel.woofAt = now + 1150;
         }
       }
-      if (!reducedMotion.matches) {
+      if (!editing && !reducedMotion.matches) {
         if (scrolling) bob = -wheel.direction * 5 * Math.sin(Math.PI * clamp((now - wheel.step) / 145, 0, 1));
         else if (active === 'woof') bob = 7 * Math.sin(Math.PI * Math.min(time / .48, 1));
         if (active === 'idle_sit') height += .01 * side * (1 - Math.cos(time * 2.4));
@@ -1517,9 +1561,10 @@ To do:
       rollBall(dt);
       const reading = readingBounds();
       stage.toggleAttribute('data-paw-over-menu', !menu.hidden && pointer.hover?.getAttribute('role') === 'menuitem');
-      advanceDog(now, dt, reading && reaction?.id !== 'left_click' ? reading : null);
+      const editing = reading?.editing;
+      advanceDog(now, dt, editing || reaction?.id !== 'left_click' ? reading : null);
       setState(resolveState(now, reading), now);
-      drawDog(now, dt);
+      drawDog(now, dt, editing);
       drawPointer(now, reading);
       updateEffects(now);
       animation = requestAnimationFrame(frame);
